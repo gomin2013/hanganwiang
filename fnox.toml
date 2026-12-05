@@ -1,0 +1,9 @@
+# Secrets, encrypted with age (same key as media-utility). Add with: fnox set NAME
+# Loaded into env by mise.local.toml (fnox-env plugin). Nothing needed yet: prototype has no backend.
+default_provider = "age"
+
+[providers.age]
+type = "age"
+recipients = ["age1mw3aqg4zldl7rym6vj86r7nd09rvvlnvwsrh5whdlnzep072e4kqgj0mh0"]
+
+[secrets]

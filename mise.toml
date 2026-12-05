@@ -1,0 +1,24 @@
+[tools]
+node = "24.14.1"
+
+[env]
+APP_HOST = "dev.hanganwiang.com"
+
+[tasks.cert]
+description = "Create local HTTPS cert for APP_HOST (needs `mkcert -install` once)"
+run = "./cert.sh"
+
+[tasks.build]
+description = "Install prototype dependencies (.prototype/)"
+dir = ".prototype"
+run = "npm ci"
+
+[tasks.dev]
+description = "Run prototype at https://dev.hanganwiang.com (http://localhost:5173 without cert)"
+dir = ".prototype"
+run = "npm run dev"
+
+[tasks.check]
+description = "Type-check and production build"
+dir = ".prototype"
+run = "npm run build"
