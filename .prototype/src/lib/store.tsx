@@ -15,7 +15,6 @@ type Store = {
   tickets: Ticket[]
   addTicket: (t: Omit<Ticket, "id" | "hoursAgo" | "status">) => void
   setTicketStatus: (id: string, status: Ticket["status"]) => void
-  credits: { used: number; total: number }
   unlocked: Set<string>
   unlock: (candidateId: string) => void
 }
@@ -31,7 +30,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   ])
   const [pipeline, setPipeline] = useState(seedApps)
   const [tickets, setTickets] = useState(seedTickets)
-  const [credits, setCredits] = useState({ used: 18, total: 40 })
   const [unlocked, setUnlocked] = useState(new Set(["c6"]))
 
   const value: Store = {
@@ -52,13 +50,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     addTicket: (t) =>
       setTickets((all) => [{ ...t, id: `t${all.length + 1}`, hoursAgo: 0, status: "new" }, ...all]),
     setTicketStatus: (id, status) => setTickets((all) => all.map((t) => (t.id === id ? { ...t, status } : t))),
-    credits,
     unlocked,
-    unlock: (cid) => {
-      if (unlocked.has(cid) || credits.used >= credits.total) return
-      setUnlocked((u) => new Set(u).add(cid))
-      setCredits((c) => ({ ...c, used: c.used + 1 }))
-    },
+    // Trial phase: unlocking a phone number is free, no credits.
+    unlock: (cid) => setUnlocked((u) => new Set(u).add(cid)),
   }
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>

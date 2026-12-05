@@ -1,4 +1,4 @@
-import { ArrowLeft, Bookmark, Clock, FileCheck, Flag, MapPin, MessageCircle, Sparkles, Zap } from "lucide-react"
+import { ArrowLeft, Bookmark, Clock, ExternalLink, FileCheck, Flag, MapPin, MessageCircle, Sparkles, Zap } from "lucide-react"
 import { useState } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 
@@ -353,6 +353,85 @@ export function HelpPage({ from = "candidate" }: { from?: "candidate" | "recruit
           </Button>
         </form>
       )}
+    </Page>
+  )
+}
+
+// Job news (ADR-008): posts the team writes. Never copied listings: other sites get a short title + link out.
+// Mock posts are invented; numbers are placeholders, not real facts.
+type Post = {
+  id: string
+  kind: "roundup" | "gov" | "guide"
+  title: string
+  body: string
+  date: string
+  links?: { title: string; source: string }[]
+}
+
+const kindLabel = { roundup: "สรุปงานรายสัปดาห์", gov: "ข่าวภาครัฐ", guide: "ความรู้" }
+
+const posts: Post[] = [
+  {
+    id: "p1",
+    kind: "roundup",
+    title: "งานในเชียงแสน สัปดาห์นี้",
+    body: "สัปดาห์นี้มีงานร้านอาหารและโรงแรมริมโขงเพิ่มขึ้น ค่าแรงรายวันอยู่ราว 350–450 บาท ด้านล่างเป็นประกาศจากเว็บอื่น เราไม่ได้ตรวจสอบ กดลิงก์เพื่ออ่านที่ต้นทาง",
+    date: "5 ธ.ค.",
+    links: [
+      { title: "พนักงานเสิร์ฟ ร้านอาหาร อ.เชียงแสน", source: "เว็บหางานภายนอก" },
+      { title: "แม่บ้านโรงแรม สามเหลี่ยมทองคำ", source: "เว็บหางานภายนอก" },
+    ],
+  },
+  {
+    id: "p2",
+    kind: "gov",
+    title: "นัดพบแรงงาน จ.เชียงราย เดือนนี้",
+    body: "สำนักงานจัดหางานจังหวัดจัดนัดพบแรงงาน มีบริษัทมารับสมัครในงาน เตรียมบัตรประชาชนและสำเนาวุฒิการศึกษาไปด้วย วันเวลาและสถานที่ดูจากประกาศของสำนักงานจัดหางาน",
+    date: "3 ธ.ค.",
+    links: [{ title: "ประกาศนัดพบแรงงาน", source: "สำนักงานจัดหางานจังหวัดเชียงราย" }],
+  },
+  {
+    id: "p3",
+    kind: "guide",
+    title: "5 สัญญาณว่าประกาศงานหลอก",
+    body: "ให้โอนค่าชุดหรือค่ามัดจำก่อนเริ่มงาน · ค่าแรงสูงเกินจริงแต่บอกงานไม่ชัด · ไม่บอกชื่อร้านหรือที่อยู่ · เร่งให้ตัดสินใจทันที · ขอเลขบัญชีหรือรหัส OTP นายจ้างจริงไม่เก็บเงินคนหางาน",
+    date: "1 ธ.ค.",
+  },
+]
+
+export function NewsPage() {
+  const { t } = usePrefs()
+  return (
+    <Page>
+      <h1 className="text-xl font-semibold">{t("news")}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">ทีมงานเขียนเอง แยกจากประกาศงานบนเว็บนี้ · ลิงก์ภายนอกยังไม่ผ่านการตรวจของเรา</p>
+      <div className="mt-6 grid gap-4">
+        {posts.map((p) => (
+          <article key={p.id} className="rounded-xl border p-4">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Badge variant="secondary">{kindLabel[p.kind]}</Badge>
+              <span>{p.date}</span>
+            </div>
+            <h2 className="mt-2 font-semibold">{p.title}</h2>
+            <p className="mt-1 text-sm leading-relaxed">{p.body}</p>
+            {p.links && (
+              <ul className="mt-3 grid gap-1.5">
+                {p.links.map((l) => (
+                  <li key={l.title}>
+                    <a href="#" onClick={(e) => e.preventDefault()} className="flex items-start gap-2 text-sm text-primary hover:underline">
+                      <ExternalLink className="mt-0.5 size-3.5 shrink-0" />
+                      <span>
+                        {l.title}
+                        <span className="block text-xs text-muted-foreground">{l.source}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))}
+      </div>
     </Page>
   )
 }

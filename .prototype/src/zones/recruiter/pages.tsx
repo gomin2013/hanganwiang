@@ -36,14 +36,14 @@ const statusTone = {
 
 export function DashboardPage() {
   const { lang } = usePrefs()
-  const { pipeline, credits } = useStore()
+  const { pipeline } = useStore()
   const live = myJobs.filter((j) => j.status === "live")
   const views = live.reduce((s, j) => s + j.views, 0)
   const kpis = [
     { label: "ประกาศที่เปิดอยู่", value: live.length },
     { label: "คนดูประกาศ 7 วัน", value: views.toLocaleString("th-TH") },
     { label: "ผู้สมัครใหม่", value: pipeline.filter((a) => a.stage === "new").length },
-    { label: "เครดิตคงเหลือ", value: credits.total - credits.used },
+    { label: "ใบสมัครทั้งหมด", value: pipeline.length },
   ]
   return (
     <Wrap>
@@ -103,7 +103,6 @@ export function DashboardPage() {
                     <p className="truncate text-sm font-medium">{c.name}</p>
                     <p className="truncate text-xs text-muted-foreground">{j.title[lang]}</p>
                   </div>
-                  <MatchScore value={c.match} />
                 </li>
               )
             })}
@@ -111,15 +110,6 @@ export function DashboardPage() {
         </section>
       </div>
     </Wrap>
-  )
-}
-
-function MatchScore({ value }: { value: number }) {
-  return (
-    <span title="AI match (Premium)" className="inline-flex items-center gap-1 rounded-md bg-brand-soft px-1.5 py-0.5 text-xs font-medium text-brand-strong tabular">
-      <Sparkles className="size-3" />
-      {value}
-    </span>
   )
 }
 
@@ -169,7 +159,7 @@ export function PostJobPage() {
   return (
     <Wrap className="max-w-3xl">
       <h2 className="text-xl font-semibold">ลงประกาศงาน</h2>
-      <p className="mt-1 text-sm text-muted-foreground">ฟรี 3 ประกาศต่อเดือน · ระบบแปลเป็นลาวและพม่าให้อัตโนมัติ</p>
+      <p className="mt-1 text-sm text-muted-foreground">ช่วงทดลอง: ลงประกาศฟรีไม่จำกัด · เราแปลเป็นภาษาลาวและพม่าให้</p>
       <Tabs defaultValue="form" className="mt-5">
         <TabsList>
           <TabsTrigger value="form"><PenLine className="size-4" />กรอกเอง</TabsTrigger>
@@ -275,7 +265,6 @@ export function ApplicantsPage() {
                       <div className="flex items-center gap-2">
                         <Avatar className="size-7"><AvatarFallback className="text-[10px]">{c.initials}</AvatarFallback></Avatar>
                         <p className="min-w-0 flex-1 truncate text-sm font-medium">{c.name}</p>
-                        <MatchScore value={c.match} />
                       </div>
                       <p className="mt-2 truncate text-xs text-muted-foreground">{j.title[lang]} · {c.docs}</p>
                       <Select value={a.stage} onValueChange={(v) => moveApp(a.id, v as Stage)}>
@@ -331,7 +320,7 @@ export function CandidatesPage() {
 }
 
 function CandidateCard({ id, active, onHover }: { id: string; active?: boolean; onHover?: (id: string | null) => void }) {
-  const { unlocked, unlock, credits } = useStore()
+  const { unlocked, unlock } = useStore()
   const c = candidates.find((x) => x.id === id)!
   const isOpen = unlocked.has(c.id)
   return (
@@ -346,7 +335,6 @@ function CandidateCard({ id, active, onHover }: { id: string; active?: boolean; 
           <p className="truncate font-medium">{c.name}</p>
           <p className="truncate text-xs text-muted-foreground">ต.{c.subdistrict} · {c.available}</p>
         </div>
-        <MatchScore value={c.match} />
       </div>
       <p className="mt-3 text-sm text-pretty">{c.summary}</p>
       <div className="mt-3 flex flex-wrap gap-1.5">
@@ -361,8 +349,8 @@ function CandidateCard({ id, active, onHover }: { id: string; active?: boolean; 
             <span className="text-xs text-muted-foreground">(ตัวอย่าง)</span>
           </p>
         ) : (
-          <Button size="sm" variant="outline" disabled={credits.used >= credits.total} onClick={() => unlock(c.id)}>
-            <Lock className="size-3.5" />ปลดล็อกเบอร์ · 1 เครดิต
+          <Button size="sm" variant="outline" onClick={() => unlock(c.id)}>
+            <Lock className="size-3.5" />ดูเบอร์ · ฟรีช่วงทดลอง
           </Button>
         )}
       </div>
@@ -418,11 +406,11 @@ export function CompanyPage() {
   )
 }
 
-// Draft prices from .claude/specs/revenue.md, not final.
+// Trial phase: everything is free. Paid plans are shown as "coming soon" (draft prices, .claude/specs/revenue.md).
 const plans = [
-  { name: "ฟรี", price: "฿0", note: "ตลอดไป", items: ["3 ประกาศ/เดือน", "แปลลาว/พม่าอัตโนมัติ", "ซื้อเครดิตปลดล็อกเบอร์ ฿15/คน"], current: true },
+  { name: "ทดลองใช้", price: "฿0", note: "ช่วงทดลอง", items: ["ลงประกาศไม่จำกัด", "ดูเบอร์ผู้สมัครฟรี", "แปลประกาศเป็นลาว/พม่าให้ฟรี"], current: true },
   { name: "ร้านค้า", price: "฿299", note: "/เดือน", items: ["ประกาศไม่จำกัด", "ปลดล็อกเบอร์ไม่จำกัด", "ป้ายร้านยืนยันแล้ว"] },
-  { name: "ธุรกิจ", price: "฿990", note: "/เดือน", items: ["ทุกอย่างในร้านค้า", "AI จัดอันดับผู้สมัคร (match score)", "คำถามคัดกรองก่อนสมัคร", "หลายสาขา"] },
+  { name: "ธุรกิจ", price: "฿990", note: "/เดือน", items: ["ทุกอย่างในร้านค้า", "จัดอันดับผู้สมัครที่ตรงงาน", "คำถามคัดกรองก่อนสมัคร", "หลายสาขา"] },
 ]
 
 export function BillingPage() {
@@ -430,10 +418,10 @@ export function BillingPage() {
     <Wrap>
       <div className="grid gap-4 md:grid-cols-3">
         {plans.map((p) => (
-          <section key={p.name} className={cn("flex flex-col rounded-xl border bg-card p-5", p.current && "border-primary ring-1 ring-primary")}>
+          <section key={p.name} className={cn("flex flex-col rounded-xl border bg-card p-5", p.current ? "border-primary ring-1 ring-primary" : "opacity-70")}>
             <div className="flex items-center justify-between">
               <h3 className="font-semibold">{p.name}</h3>
-              {p.current && <Badge>ใช้อยู่</Badge>}
+              {p.current ? <Badge>ใช้อยู่</Badge> : <Badge variant="secondary">เร็วๆ นี้</Badge>}
             </div>
             <p className="mt-3">
               <span className="text-3xl font-semibold tabular">{p.price}</span>
@@ -442,13 +430,13 @@ export function BillingPage() {
             <ul className="mt-4 grid flex-1 gap-2 text-sm">
               {p.items.map((i) => <li key={i} className="before:mr-2 before:text-primary before:content-['✓']">{i}</li>)}
             </ul>
-            <Button variant={p.current ? "outline" : "default"} className="mt-5" disabled={p.current}>
-              {p.current ? "แพ็กเกจปัจจุบัน" : "จ่ายผ่าน PromptPay"}
+            <Button variant="outline" className="mt-5" disabled>
+              {p.current ? "แพ็กเกจปัจจุบัน" : "ยังไม่พร้อมให้บริการ"}
             </Button>
           </section>
         ))}
       </div>
-      <p className="mt-4 text-xs text-muted-foreground">ราคาร่าง ยังไม่ใช่ราคาจริง · ไม่เก็บเงินจากคนหางาน</p>
+      <p className="mt-4 text-xs text-muted-foreground">แพ็กเกจเสียเงินยังไม่เปิด ราคาเป็นร่าง · ไม่เก็บเงินจากคนหางาน</p>
     </Wrap>
   )
 }

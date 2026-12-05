@@ -51,6 +51,7 @@ export default function App() {
             <Route path="c" element={<CandidateShell />}>
               <Route index element={<SearchPage />} />
               <Route path="jobs/:id" element={<C.JobDetailPage />} />
+              <Route path="news" element={<C.NewsPage />} />
               <Route path="applications" element={<C.ApplicationsPage />} />
               <Route path="messages" element={<C.MessagesPage />} />
               <Route path="profile" element={<C.ProfilePage />} />
@@ -72,6 +73,7 @@ export default function App() {
               <Route index element={<A.OverviewPage />} />
               <Route path="support" element={<A.SupportPage />} />
               <Route path="moderation" element={<A.ModerationPage />} />
+              <Route path="translate" element={<A.TranslatePage />} />
               <Route path="users" element={<A.UsersPage />} />
               <Route path="billing" element={<A.AdminBillingPage />} />
               <Route path="settings" element={<A.SettingsPage />} />

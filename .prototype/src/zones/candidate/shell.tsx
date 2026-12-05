@@ -1,4 +1,4 @@
-import { Bookmark, FileCheck, LifeBuoy, MessageCircle, Search, UserRound } from "lucide-react"
+import { Bookmark, FileCheck, Newspaper, LifeBuoy, MessageCircle, Search, UserRound } from "lucide-react"
 import { NavLink, Outlet } from "react-router"
 
 import { BrandLockup, PrefsMenu } from "@/components/brand"
@@ -9,6 +9,7 @@ import type { Key } from "@/lib/i18n"
 
 const nav: { to: string; key: Key; icon: typeof Search; end?: boolean }[] = [
   { to: "/c", key: "searchJobs", icon: Search, end: true },
+  { to: "/c/news", key: "news", icon: Newspaper },
   { to: "/c/applications", key: "myApplications", icon: FileCheck },
   { to: "/c/messages", key: "messages", icon: MessageCircle },
   { to: "/c/profile", key: "profile", icon: UserRound },
@@ -59,10 +60,10 @@ export function CandidateShell() {
         <Outlet />
       </main>
 
-      {/* Mobile bottom tabs. 5 items, 44px+ targets. */}
+      {/* Mobile bottom tabs. 6 items, 44px+ targets. */}
       <nav
         aria-label="main"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {nav.map((n) => (
           <NavLink

@@ -1,18 +1,20 @@
-// UI strings. th = source. lo / my = AI translation, NOT reviewed by a native speaker yet
+// UI strings. th = source. lo / my / en = AI translation, NOT reviewed by a native speaker yet
 // (shown in the UI as "แปลอัตโนมัติ"). Burmese is Unicode, not Zawgyi.
 
-export type Lang = "th" | "lo" | "my"
+export type Lang = "th" | "lo" | "my" | "en"
 
 export const langs: { id: Lang; label: string; short: string }[] = [
   { id: "th", label: "ไทย", short: "TH" },
   { id: "lo", label: "ລາວ", short: "LO" },
   { id: "my", label: "မြန်မာ", short: "MY" },
+  { id: "en", label: "English", short: "EN" },
 ]
 
 const th = {
   brand: "หางานเวียง",
   tagline: "หางานใกล้บ้าน เริ่มที่เชียงแสน",
   searchJobs: "ค้นหางาน",
+  news: "ข่าวงาน",
   myApplications: "สมัครแล้ว",
   messages: "ข้อความ",
   profile: "โปรไฟล์",
@@ -87,6 +89,7 @@ const th = {
 export type Key = keyof typeof th
 
 const lo: Partial<Record<Key, string>> = {
+  news: "ຂ່າວວຽກ",
   tagline: "ຫາວຽກໃກ້ບ້ານ ເລີ່ມທີ່ຊຽງແສນ",
   searchJobs: "ຊອກວຽກ",
   myApplications: "ສະໝັກແລ້ວ",
@@ -142,6 +145,7 @@ const lo: Partial<Record<Key, string>> = {
 }
 
 const my: Partial<Record<Key, string>> = {
+  news: "အလုပ်သတင်း",
   tagline: "အိမ်နားအလုပ်ရှာ၊ ချင်းဆန်မှစတင်",
   searchJobs: "အလုပ်ရှာ",
   myApplications: "လျှောက်ပြီး",
@@ -195,8 +199,85 @@ const my: Partial<Record<Key, string>> = {
   language: "ဘာသာစကား",
 }
 
+const en: Partial<Record<Key, string>> = {
+  brand: "HaNganWiang",
+  tagline: "Jobs near home, starting in Chiang Saen",
+  searchJobs: "Find jobs",
+  news: "Job news",
+  myApplications: "Applied",
+  messages: "Messages",
+  profile: "Profile",
+  help: "Help",
+  searchPlaceholder: "Job, shop or keyword",
+  district: "District",
+  list: "List",
+  map: "Map",
+  searchThisArea: "Search this area",
+  jobsFound: "jobs in this area",
+  daily: "Daily",
+  parttime: "Part-time",
+  fulltime: "Full-time",
+  all: "All",
+  foreignOk: "Migrant workers welcome",
+  startNow: "Start now",
+  nearMe: "Near me",
+  perDay: "/day",
+  perMonth: "/month",
+  perHour: "/hr",
+  apply: "Apply",
+  applied: "Applied",
+  save: "Save",
+  saved: "Saved",
+  postedAgo: "Posted",
+  daysAgo: "days ago",
+  today: "today",
+  docsAccepted: "Accepted documents",
+  thaiId: "Thai ID card",
+  mou: "MOU",
+  pinkCard: "Pink card",
+  autoTranslated: "Auto-translated",
+  noResults: "No jobs in this area",
+  noResultsHint: "Zoom out or clear the filters",
+  clearFilters: "Clear filters",
+  back: "Back",
+  aboutJob: "About the job",
+  employer: "Employer",
+  location: "Location",
+  wage: "Pay",
+  hours: "Hours",
+  confirmApply: "Confirm application",
+  applyNote: "We send your profile to the employer. They see your phone number only after unlocking it.",
+  send: "Send",
+  cancel: "Cancel",
+  status: "Status",
+  stSent: "Sent",
+  stViewed: "Viewed by employer",
+  stShortlist: "Shortlisted",
+  stInterview: "Interview",
+  stClosed: "Closed",
+  contactAdmin: "Contact the team",
+  contactAdminHint: "We reply within 1 working day, by message on the site",
+  topic: "Topic",
+  detail: "Details",
+  reportScam: "Report a scam post",
+  languagesSpoken: "Languages spoken",
+  workDocs: "Work documents",
+  availability: "Availability",
+  aiWriteProfile: "Let AI write my intro",
+  zoneCandidate: "Job seeker",
+  zoneRecruiter: "Employer",
+  zoneAdmin: "Team",
+  theme: "Theme",
+  language: "Language",
+  emptyMessages: "No messages yet",
+  emptyMessagesHint: "Replies from employers will show here",
+  emptyApplications: "No applications yet",
+  emptyApplicationsHint: "Start by finding jobs on the map",
+}
+
 export const dict: Record<Lang, Partial<Record<Key, string>>> & { th: Record<Key, string> } = {
   th,
   lo,
   my,
+  en,
 }

@@ -1,4 +1,4 @@
-import { Activity, Check, CreditCard, Inbox, Settings, ShieldAlert, Trash2, UsersRound } from "lucide-react"
+import { Activity, Check, CreditCard, Inbox, Languages, Settings, ShieldAlert, Sparkles, Trash2, UsersRound } from "lucide-react"
 import { useState } from "react"
 import { NavLink, Outlet, useLocation } from "react-router"
 
@@ -6,6 +6,7 @@ import { BrandMark, PrefsMenu } from "@/components/brand"
 import { ZoneSwitch } from "@/components/zone-switch"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -17,6 +18,7 @@ const nav = [
   { to: "/a", label: "ภาพรวม", icon: Activity, end: true },
   { to: "/a/support", label: "เรื่องที่ติดต่อมา", icon: Inbox },
   { to: "/a/moderation", label: "ตรวจประกาศ", icon: ShieldAlert },
+  { to: "/a/translate", label: "แปลประกาศ", icon: Languages },
   { to: "/a/users", label: "ผู้ใช้", icon: UsersRound },
   { to: "/a/billing", label: "รายรับ", icon: CreditCard },
   { to: "/a/settings", label: "ตั้งค่า", icon: Settings },
@@ -122,7 +124,7 @@ const ticketTone: Record<Ticket["status"], string> = {
   closed: "bg-muted text-muted-foreground",
 }
 const ticketLabel = { new: "ใหม่", open: "กำลังดู", closed: "ปิดแล้ว" }
-const langLabel = { th: "ไทย", lo: "ลาว", my: "พม่า" }
+const langLabel = { th: "ไทย", lo: "ลาว", my: "พม่า", en: "อังกฤษ" }
 
 export function SupportPage() {
   const { tickets, setTicketStatus } = useStore()
@@ -220,9 +222,96 @@ export function UsersPage() {
 }
 
 export function AdminBillingPage() {
-  return <Empty icon={CreditCard} title="ยังไม่มีรายรับ" hint="เมื่อเปิดรับชำระผ่าน PromptPay ยอดและสลิปจะแสดงที่นี่" />
+  return <Empty icon={CreditCard} title="ช่วงทดลอง ยังไม่เก็บเงิน" hint="ทุกบริการฟรีช่วงทดลอง แพ็กเกจเสียเงินจะเปิดภายหลัง" />
 }
 
 export function SettingsPage() {
   return <Empty icon={Settings} title="ตั้งค่าระบบ" hint="อำเภอที่เปิด, ราคาแพ็กเกจ, ข้อความตอบกลับอัตโนมัติ จะอยู่ที่นี่" />
+}
+
+// Translation queue. Admin-only: the owner reviews Thai, runs Claude Haiku for Lao/Burmese, edits, approves.
+// Public pages never name the model ("we translate for you"). Mock translations: AI-made, not reviewed.
+type Tr = { id: string; title: string; detail: string; lo: string; my: string; status: "todo" | "review" | "live" }
+
+const draft: Record<string, Pick<Tr, "lo" | "my">> = {
+  q1: {
+    lo: "ພະນັກງານເສີບ · ເສີບອາຫານ ເກັບໂຕະ ດູແລລູກຄ້ານັກທ່ອງທ່ຽວ ເວົ້າໄທ ຫຼື ລາວໄດ້",
+    my: "စားပွဲထိုး · အစားအစာချပေးခြင်း၊ စားပွဲရှင်းခြင်း၊ ခရီးသွားဧည့်သည်များကို ဂရုစိုက်ခြင်း။ ထိုင်း သို့မဟုတ် လာအို စကားပြောနိုင်ရမည်။",
+  },
+  q2: {
+    lo: "ຄົນງານສວນ · ດູແລສວນລຳໄຍ ແລະ ສວນຜັກ ຫົດນ້ຳ ຕັດຫຍ້າ ເກັບຜົນຜະລິດຕາມລະດູການ",
+    my: "ခြံလုပ်သား · လမုတ်ခြံနှင့် ဟင်းသီးဟင်းရွက်ခြံ ထိန်းသိမ်းခြင်း၊ ရေလောင်း၊ မြက်ရိတ်၊ ရာသီအလိုက် ရိတ်သိမ်းခြင်း။",
+  },
+  q3: {
+    lo: "ພະນັກງານສາງສິນຄ້າ · ຮັບ-ຈ່າຍສິນຄ້າ ນັບສະຕັອກ ຂັບລົດຍົກໄດ້ຈະດີຫຼາຍ",
+    my: "ဂိုဒေါင်ဝန်ထမ်း · ကုန်ပစ္စည်း အဝင်အထွက်၊ စတော့စာရင်းစစ်ခြင်း။ ဖော့ကလစ်မောင်းနိုင်ပါက ပိုကောင်းသည်။",
+  },
+}
+
+const queue0: Tr[] = [
+  { id: "q1", title: "พนักงานเสิร์ฟ · ครัวริมโขง", detail: "เสิร์ฟอาหาร เก็บโต๊ะ ดูแลลูกค้านักท่องเที่ยว พูดไทยหรือลาวได้", lo: "", my: "", status: "todo" },
+  { id: "q2", title: "คนงานสวน · สวนลำไยป่าสัก", detail: "ดูแลสวนลำไยและสวนผัก รดน้ำ ตัดหญ้า เก็บผลผลิตตามฤดู", lo: "", my: "", status: "todo" },
+  { id: "q3", title: "พนักงานคลังสินค้า · โกดังสินค้าท่าเรือเชียงแสน", detail: "รับ-จ่ายสินค้า นับสต็อก ขับโฟล์คลิฟต์ได้จะดีมาก", lo: draft.q3.lo, my: draft.q3.my, status: "review" },
+]
+
+const trLabel = { todo: "รอแปล", review: "รอตรวจ", live: "ขึ้นเว็บแล้ว" }
+
+export function TranslatePage() {
+  const [items, setItems] = useState(queue0)
+  const [busy, setBusy] = useState<string | null>(null)
+  const patch = (id: string, p: Partial<Tr>) => setItems((x) => x.map((t) => (t.id === id ? { ...t, ...p } : t)))
+  const run = (id: string) => {
+    // ponytail: mock delay; real run = owner sends Thai text to Claude Haiku, pastes/imports the result
+    setBusy(id)
+    setTimeout(() => {
+      patch(id, { ...draft[id], status: "review" })
+      setBusy(null)
+    }, 800)
+  }
+  return (
+    <div className="grid gap-4">
+      <p className="text-sm text-muted-foreground">
+        แปลไทย → ลาว / พม่า ด้วย Claude Haiku แล้วตรวจก่อนขึ้นเว็บ · หน้าเว็บสาธารณะเขียนแค่ "เราแปลให้" ไม่ระบุโมเดล
+      </p>
+      {items.map((t) => (
+        <article key={t.id} className="rounded-xl border p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={t.status === "live" ? "secondary" : "outline"}>{trLabel[t.status]}</Badge>
+            <p className="font-medium">{t.title}</p>
+          </div>
+          <p className="mt-2 text-sm">{t.detail}</p>
+          {t.status !== "todo" && (
+            <div className="mt-3 grid gap-3 md:grid-cols-2">
+              <label className="grid gap-1 text-xs text-muted-foreground">
+                ลาว
+                <Textarea lang="lo" rows={3} value={t.lo} disabled={t.status === "live"} onChange={(e) => patch(t.id, { lo: e.target.value })} className="text-sm text-foreground" />
+              </label>
+              <label className="grid gap-1 text-xs text-muted-foreground">
+                พม่า
+                <Textarea lang="my" rows={3} value={t.my} disabled={t.status === "live"} onChange={(e) => patch(t.id, { my: e.target.value })} className="text-sm text-foreground" />
+              </label>
+            </div>
+          )}
+          <div className="mt-3 flex gap-2">
+            {t.status === "todo" && (
+              <Button size="sm" disabled={busy === t.id} onClick={() => run(t.id)}>
+                <Sparkles className="size-3.5" />
+                {busy === t.id ? "กำลังแปล…" : "แปลด้วย Claude Haiku"}
+              </Button>
+            )}
+            {t.status === "review" && (
+              <>
+                <Button size="sm" disabled={!t.lo.trim() || !t.my.trim()} onClick={() => patch(t.id, { status: "live" })}>
+                  <Check className="size-3.5" />อนุมัติ ขึ้นเว็บ
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => run(t.id)}>
+                  แปลใหม่
+                </Button>
+              </>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  )
 }

@@ -15,7 +15,6 @@ import { Link, NavLink, Outlet, useLocation } from "react-router"
 import { BrandMark, PrefsMenu } from "@/components/brand"
 import { ZoneSwitch } from "@/components/zone-switch"
 import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
 import {
   Sidebar,
   SidebarContent,
@@ -65,7 +64,7 @@ const groups: { label: string; items: Item[] }[] = [
 ]
 
 export function RecruiterShell() {
-  const { pipeline, credits } = useStore()
+  const { pipeline } = useStore()
   const { pathname } = useLocation()
   const newCount = pipeline.filter((a) => a.stage === "new").length
   const current = groups.flatMap((g) => g.items).find((i) => (i.end ? pathname === i.to : pathname.startsWith(i.to)))
@@ -104,16 +103,10 @@ export function RecruiterShell() {
         </SidebarContent>
         <SidebarFooter className="group-data-[collapsible=icon]:hidden">
           <div className="rounded-xl border bg-card p-3">
-            <div className="flex items-baseline justify-between text-xs">
-              <span className="font-medium">แพ็กเกจฟรี</span>
-              <span className="text-muted-foreground tabular">
-                {credits.used}/{credits.total}
-              </span>
-            </div>
-            <Progress value={(credits.used / credits.total) * 100} className="mt-2 h-1.5" />
-            <p className="mt-2 text-xs text-muted-foreground">เครดิตปลดล็อกเบอร์ที่ใช้ไป</p>
+            <p className="text-xs font-medium">ช่วงทดลอง · ใช้ฟรีทุกอย่าง</p>
+            <p className="mt-1 text-xs text-muted-foreground">ลงประกาศ ดูเบอร์ผู้สมัคร และแปลลาว/พม่า ไม่มีค่าใช้จ่าย</p>
             <Button asChild size="sm" variant="outline" className="mt-3 w-full">
-              <Link to="/r/billing">อัปเกรด</Link>
+              <Link to="/r/billing">ดูแพ็กเกจ</Link>
             </Button>
           </div>
         </SidebarFooter>

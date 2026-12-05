@@ -46,7 +46,7 @@ export type Ticket = {
   who: string
   topic: string
   preview: string
-  lang: "th" | "lo" | "my"
+  lang: "th" | "lo" | "my" | "en"
   status: "new" | "open" | "closed"
   hoursAgo: number
 }

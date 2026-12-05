@@ -16,13 +16,36 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: jdx/mise-action@v3   # node version from mise.toml
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db   # v3.6.3 (third-party: pinned)
 
       - name: Install
         run: npm ci
 
       - name: Lint
         run: npm run lint
+
+      - name: Type-check & build
+        run: npm run build
+
+  web:
+    name: Lint & Build (web)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db   # v3.6.3 (third-party: pinned)
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Form -> row check
+        run: npm test
 
       - name: Type-check & build
         run: npm run build
