@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+*.log
+npm-debug.log*
+
+# Env & secrets (secrets live in fnox.toml, encrypted)
+.env
+.env.*
+*.local
+/mise.local.toml
+
+# Local HTTPS certs (mise run cert)
+/keys/*.pem
+
+# Test & tooling output
+.playwright-mcp/
+playwright-report/
+test-results/
+coverage/
+
+# IDE
+.vscode/
+.idea/
