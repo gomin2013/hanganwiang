@@ -1,0 +1,59 @@
+name: Pages
+
+# Deploys the landing (web/) to GitHub Pages on every push to main.
+# Repo settings: Pages -> Source = GitHub Actions. Variables: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY
+# (public by design, RLS allows insert only, so repo variables are fine).
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ "web/**", ".github/workflows/pages.yml", "mise.toml" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db   # v3.6.3 (third-party: pinned)
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}   # "/hanganwiang", or "" with a custom domain
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
