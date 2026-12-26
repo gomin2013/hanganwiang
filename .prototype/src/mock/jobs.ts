@@ -1,5 +1,5 @@
-// Mock data only. Employer names are invented; no real people, phones or listings.
-// Coordinates are spread around อ.เชียงแสน (town centre ≈ 20.275 N, 100.085 E).
+// Job shape the UI renders (real rows are mapped in lib/listings.ts) + display helpers.
+// ponytail: file kept at mock/ to avoid churn in every import; move to lib/ on the next big refactor.
 import type { Lang } from "@/lib/i18n"
 
 export type JobType = "daily" | "parttime" | "fulltime"
@@ -8,9 +8,13 @@ export type Doc = "thaiId" | "mou" | "pinkCard"
 
 export type Job = {
   id: string
+  code: string // random, used in links: /jobs/<code>
   title: Record<Lang, string>
   employer: string
   subdistrict: string
+  district?: DistrictId
+  // Example job from the team (listings.sample): badge, no call button, admin deletes it later.
+  sample?: boolean
   lat: number
   lng: number
   type: JobType
@@ -25,99 +29,105 @@ export type Job = {
   views: number
   status: "live" | "paused" | "draft" | "expired"
   description: string
+  // Real listings only (lib/listings.ts).
+  desc?: Record<Lang, string>
+  phone?: string
+  contactName?: string
+  headcount?: number
+  rawStatus?: string
+  // Picture key (components/job-art.tsx); unset = picked from the title.
+  artwork?: string
+  quals?: Record<Lang, string>
+  benefits?: Record<Lang, string>
 }
 
-type Template = {
-  title: Record<Lang, string>
-  type: JobType
-  wage: number
-  wageMax?: number
-  unit: WageUnit
-  hours: string
-  description: string
-}
+export type DistrictId = "chiang-saen" | "mae-sai" | "mae-chan" | "mueang-chiang-rai" | "wiang-chiang-rung" | "chiang-khong"
 
-// lo / my titles: AI translation, not reviewed.
-const templates: Template[] = [
-  { title: { th: "พนักงานเสิร์ฟ", lo: "ພະນັກງານເສີບ", my: "စားပွဲထိုး", en: "Waiter" }, type: "daily", wage: 400, unit: "day", hours: "10:00-19:00", description: "เสิร์ฟอาหาร เก็บโต๊ะ ดูแลลูกค้านักท่องเที่ยว พูดไทยหรือลาวได้" },
-  { title: { th: "ผู้ช่วยครัว", lo: "ຜູ້ຊ່ວຍຄົວ", my: "မီးဖိုချောင်လက်ထောက်", en: "Kitchen helper" }, type: "fulltime", wage: 11000, wageMax: 12500, unit: "month", hours: "09:00-18:00 หยุดวันพุธ", description: "เตรียมวัตถุดิบ ล้างจาน ช่วยพ่อครัว มีอาหารกลางวันให้" },
-  { title: { th: "แม่บ้านโรงแรม", lo: "ແມ່ບ້ານໂຮງແຮມ", my: "ဟိုတယ်သန့်ရှင်းရေး", en: "Hotel housekeeper" }, type: "fulltime", wage: 10500, unit: "month", hours: "08:00-17:00", description: "ทำความสะอาดห้องพัก 12-15 ห้องต่อวัน มีที่พักให้" },
-  { title: { th: "พนักงานขายหน้าร้าน", lo: "ພະນັກງານຂາຍໜ້າຮ້ານ", my: "အရောင်းဝန်ထမ်း", en: "Shop sales assistant" }, type: "fulltime", wage: 10000, wageMax: 13000, unit: "month", hours: "08:30-17:30", description: "ขายสินค้า จัดชั้นวาง นับสต็อกปลายวัน มีค่าคอม" },
-  { title: { th: "คนงานสวน", lo: "ຄົນງານສວນ", my: "ခြံလုပ်သား", en: "Farm worker" }, type: "daily", wage: 380, unit: "day", hours: "07:00-16:00", description: "ดูแลสวนลำไยและสวนผัก รดน้ำ ตัดหญ้า เก็บผลผลิตตามฤดู" },
-  { title: { th: "พนักงานยกของท่าเรือ", lo: "ພະນັກງານຍົກເຄື່ອງທ່າເຮືອ", my: "ဆိပ်ကမ်းကုန်ထမ်း", en: "Port loader" }, type: "daily", wage: 450, unit: "day", hours: "06:00-15:00", description: "ขนถ่ายสินค้าขึ้นลงเรือ ต้องแข็งแรง มีอุปกรณ์เซฟตี้ให้" },
-  { title: { th: "คนขับรถส่งของ", lo: "ຄົນຂັບລົດສົ່ງເຄື່ອງ", my: "ပစ္စည်းပို့ကားမောင်း", en: "Delivery driver" }, type: "fulltime", wage: 13000, wageMax: 15000, unit: "month", hours: "08:00-17:00", description: "ส่งสินค้าในอำเภอเชียงแสนและแม่สาย มีใบขับขี่ ท.2" },
-  { title: { th: "แคชเชียร์", lo: "ພະນັກງານເກັບເງິນ", my: "ငွေကိုင်", en: "Cashier" }, type: "parttime", wage: 55, unit: "hour", hours: "กะเย็น 17:00-22:00", description: "รับเงิน ทอนเงิน ใช้ระบบ POS สอนงานให้" },
-  { title: { th: "บาริสต้า", lo: "ບາຣິສຕ້າ", my: "ဘာရစ္စတာ", en: "Barista" }, type: "parttime", wage: 60, unit: "hour", hours: "ส.-อา. 08:00-16:00", description: "ชงกาแฟ ดูแลหน้าร้านริมโขง มีประสบการณ์จะพิจารณาพิเศษ" },
-  { title: { th: "พนักงานต้อนรับ", lo: "ພະນັກງານຕ້ອນຮັບ", my: "ဧည့်ကြိုဝန်ထမ်း", en: "Receptionist" }, type: "fulltime", wage: 12000, wageMax: 14000, unit: "month", hours: "กะเช้า/บ่าย", description: "เช็คอินแขก ตอบคำถาม พูดอังกฤษพื้นฐานได้ จีนได้จะดีมาก" },
-  { title: { th: "ช่างซ่อมรถจักรยานยนต์", lo: "ຊ່າງສ້ອມລົດຈັກ", my: "ဆိုင်ကယ်ပြင်ဆရာ", en: "Motorbike mechanic" }, type: "fulltime", wage: 12000, wageMax: 16000, unit: "month", hours: "08:00-18:00", description: "ซ่อมบำรุงรถ เปลี่ยนน้ำมัน ยาง มีประสบการณ์ 1 ปีขึ้นไป" },
-  { title: { th: "คนขับเรือนำเที่ยว", lo: "ຄົນຂັບເຮືອນຳທ່ຽວ", my: "ခရီးသွားလှေမောင်း", en: "Tour boat driver" }, type: "daily", wage: 500, unit: "day", hours: "09:00-17:00", description: "ขับเรือพานักท่องเที่ยวรอบสามเหลี่ยมทองคำ มีใบอนุญาตขับเรือ" },
-  { title: { th: "แอดมินขายออนไลน์", lo: "ແອັດມິນຂາຍອອນລາຍ", my: "အွန်လိုင်းရောင်းချရေး", en: "Online sales admin" }, type: "parttime", wage: 6000, unit: "month", hours: "ทำที่บ้านได้ 4 ชม./วัน", description: "ตอบแชทลูกค้า แพ็กสินค้าชาและของฝาก ใช้มือถือคล่อง" },
-  { title: { th: "พนักงานคลังสินค้า", lo: "ພະນັກງານສາງສິນຄ້າ", my: "ဂိုဒေါင်ဝန်ထမ်း", en: "Warehouse worker" }, type: "fulltime", wage: 11500, unit: "month", hours: "07:30-16:30", description: "รับ-จ่ายสินค้า นับสต็อก ขับโฟล์คลิฟต์ได้จะดีมาก" },
+// Districts of Chiang Rai the board covers (listings.district). centre = [lng, lat] the map flies to.
+// subdistricts: [lat, lng] pin centres (no address field yet, see lib/listings.ts). Same names exist in more
+// than one district (เวียง), so they are kept per district.
+export const districts: {
+  id: DistrictId
+  name: Record<Lang, string>
+  centre: [number, number]
+  zoom: number
+  subdistricts: Record<string, [number, number]>
+}[] = [
+  {
+    id: "chiang-saen",
+    name: { th: "เชียงแสน", lo: "ຊຽງແສນ", my: "ချင်းဆိန်", en: "Chiang Saen" },
+    centre: [100.085, 20.275],
+    zoom: 11.4,
+    subdistricts: {
+      เวียง: [20.275, 100.085],
+      ป่าสัก: [20.25, 100.04],
+      บ้านแซว: [20.22, 100.19],
+      ศรีดอนมูล: [20.31, 100.055],
+      แม่เงิน: [20.205, 100.17],
+      โยนก: [20.222, 100.03],
+    },
+  },
+  {
+    id: "mae-sai",
+    name: { th: "แม่สาย", lo: "ແມ່ສາຍ", my: "မဲဆိုင်", en: "Mae Sai" },
+    centre: [99.89, 20.4],
+    zoom: 11.6,
+    subdistricts: {
+      แม่สาย: [20.43, 99.88],
+      เวียงพางคำ: [20.42, 99.895],
+      ห้วยไคร้: [20.33, 99.86],
+      เกาะช้าง: [20.415, 99.95],
+    },
+  },
+  {
+    id: "mae-chan",
+    name: { th: "แม่จัน", lo: "ແມ່ຈັນ", my: "မယ်ချန်", en: "Mae Chan" },
+    centre: [99.87, 20.15],
+    zoom: 11.6,
+    subdistricts: {
+      แม่จัน: [20.146, 99.852],
+      จันจว้า: [20.215, 99.93],
+      ป่าซาง: [20.12, 99.88],
+      ศรีค้ำ: [20.1, 99.84],
+    },
+  },
+  {
+    id: "mueang-chiang-rai",
+    name: { th: "เมืองเชียงราย", lo: "ເມືອງຊຽງຣາຍ", my: "ချင်းရိုင်မြို့", en: "Mueang Chiang Rai" },
+    centre: [99.84, 19.92],
+    zoom: 12,
+    subdistricts: {
+      เวียง: [19.91, 99.835],
+      รอบเวียง: [19.895, 99.815],
+      บ้านดู่: [19.97, 99.86],
+      ริมกก: [19.935, 99.845],
+    },
+  },
+  {
+    id: "wiang-chiang-rung",
+    name: { th: "เวียงเชียงรุ้ง", lo: "ວຽງຊຽງຮຸ້ງ", my: "ဝီယန်ချင်းရုန်း", en: "Wiang Chiang Rung" },
+    centre: [100.06, 20.015],
+    zoom: 11.8,
+    subdistricts: {
+      ทุ่งก่อ: [20.0, 100.045],
+      ดงมหาวัน: [20.025, 100.0],
+      ป่าซาง: [20.035, 100.11],
+    },
+  },
+  {
+    id: "chiang-khong",
+    name: { th: "เชียงของ", lo: "ຊຽງຂອງ", my: "ချင်းခေါင်", en: "Chiang Khong" },
+    centre: [100.37, 20.15],
+    zoom: 10.6,
+    subdistricts: {
+      เวียง: [20.27, 100.405],
+      สถาน: [20.214, 100.394],
+      ศรีดอนชัย: [20.152, 100.425],
+      ห้วยซ้อ: [20.036, 100.289],
+    },
+  },
 ]
-
-const employers = [
-  { name: "ครัวริมโขง", sub: "เวียง", lat: 20.2742, lng: 100.0896 },
-  { name: "บ้านพักสวนเวียงเหนือ", sub: "เวียง", lat: 20.2811, lng: 100.0841 },
-  { name: "ร้านของฝากประตูเชียงแสน", sub: "เวียง", lat: 20.2705, lng: 100.0832 },
-  { name: "สวนลำไยป่าสัก", sub: "ป่าสัก", lat: 20.2498, lng: 100.0412 },
-  { name: "โกดังสินค้าท่าเรือเชียงแสน", sub: "บ้านแซว", lat: 20.2326, lng: 100.1402 },
-  { name: "ขนส่งสามเหลี่ยม", sub: "เวียง", lat: 20.2634, lng: 100.0921 },
-  { name: "มินิมาร์ทศรีดอนมูล", sub: "ศรีดอนมูล", lat: 20.3121, lng: 100.0547 },
-  { name: "กาแฟท่าน้ำ", sub: "เวียง", lat: 20.2779, lng: 100.0919 },
-  { name: "รีสอร์ทดอยสามเหลี่ยม", sub: "เวียง", lat: 20.3488, lng: 100.0798 },
-  { name: "อู่ช่างแม่เงิน", sub: "แม่เงิน", lat: 20.2042, lng: 100.1712 },
-  { name: "เรือนำเที่ยวสบรวก", sub: "เวียง", lat: 20.3531, lng: 100.0836 },
-  { name: "ไร่ชาโยนก", sub: "โยนก", lat: 20.2228, lng: 100.0286 },
-  { name: "ร้านอาหารบ้านแซว", sub: "บ้านแซว", lat: 20.2189, lng: 100.1925 },
-  { name: "ตลาดสดเชียงแสน", sub: "เวียง", lat: 20.2721, lng: 100.0868 },
-]
-
-const docSets: Doc[][] = [["thaiId"], ["thaiId", "mou"], ["thaiId", "mou", "pinkCard"], ["thaiId", "pinkCard"]]
-
-// Deterministic pseudo-random so screenshots are stable between runs.
-let seed = 7
-const rand = () => {
-  seed = (seed * 9301 + 49297) % 233280
-  return seed / 233280
-}
-
-export const jobs: Job[] = Array.from({ length: 40 }, (_, i) => {
-  const tpl = templates[i % templates.length]
-  const emp = employers[(i * 5) % employers.length]
-  const jitter = () => (rand() - 0.5) * 0.018 // ponytail: spread stacked pins; real fix is clustering when listings grow
-  const statuses: Job["status"][] = ["live", "live", "live", "live", "paused", "draft", "expired"]
-  return {
-    id: `j${100 + i}`,
-    title: tpl.title,
-    employer: emp.name,
-    subdistrict: emp.sub,
-    lat: emp.lat + jitter(),
-    lng: emp.lng + jitter(),
-    type: tpl.type,
-    wage: tpl.wage,
-    wageMax: tpl.wageMax,
-    unit: tpl.unit,
-    hours: tpl.hours,
-    docs: docSets[i % docSets.length],
-    startNow: i % 3 === 0,
-    postedDays: Math.floor(rand() * 14),
-    applicants: Math.floor(rand() * 26),
-    views: 40 + Math.floor(rand() * 420),
-    status: i < 34 ? "live" : statuses[i % statuses.length],
-    description: tpl.description,
-  }
-})
-
-export const liveJobs = jobs.filter((j) => j.status === "live")
-
-export const CHIANG_SAEN: [number, number] = [100.085, 20.275] // [lng, lat]
-
-export const districts = [
-  { id: "chiang-saen", th: "เชียงแสน", open: true },
-  { id: "mae-sai", th: "แม่สาย", open: false },
-  { id: "mae-chan", th: "แม่จัน", open: false },
-  { id: "mueang-chiang-rai", th: "เมืองเชียงราย", open: false },
-]
+export const districtOf = (id: string | undefined) => districts.find((d) => d.id === id) ?? districts[0]
 
 export function wageLabel(j: Pick<Job, "wage" | "wageMax" | "unit">, short = false) {
   const k = (n: number) => (short && n >= 1000 ? `${Math.round(n / 100) / 10}k` : n.toLocaleString("th-TH"))
