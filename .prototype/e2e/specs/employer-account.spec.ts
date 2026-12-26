@@ -6,6 +6,8 @@ test.describe("Employer account", () => {
     await as("recruiter")
     await page.goto("/employer/profile")
     await page.getByLabel("ชื่อร้าน / กิจการ", { exact: true }).fill("ร้านหมูกระทะ")
+    await page.getByRole("combobox", { name: "อำเภอ" }).click()
+    await page.getByRole("option", { name: "เชียงแสน" }).click()
     await page.getByRole("combobox", { name: "ตำบล" }).click()
     await page.getByRole("option", { name: "เวียง", exact: true }).click()
     await page.locator(".maplibregl-canvas").click({ position: { x: 200, y: 120 } }) // drop the pin

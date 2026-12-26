@@ -5,6 +5,8 @@ test.describe("Job card pictures", () => {
     await as("recruiter")
     await page.goto("/employer/post")
     await page.getByLabel("ชื่อร้าน / กิจการ", { exact: true }).fill("ร้านกาแฟริมโขง")
+    await page.getByRole("combobox", { name: "อำเภอ" }).click()
+    await page.getByRole("option", { name: "เชียงแสน" }).click()
     await page.getByRole("combobox", { name: "ตำบล" }).click()
     await page.getByRole("option").nth(1).click()
     await page.getByLabel("ตำแหน่ง", { exact: true }).fill("บาริสต้า")

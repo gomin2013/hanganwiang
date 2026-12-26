@@ -30,6 +30,8 @@ test.describe("Toast messages", () => {
     await as("recruiter")
     await page.goto("/employer/post")
     await page.getByLabel("ชื่อร้าน / กิจการ", { exact: true }).fill("ร้านทดสอบ")
+    await page.getByRole("combobox", { name: "อำเภอ" }).click()
+    await page.getByRole("option", { name: "เชียงแสน" }).click()
     await page.getByRole("combobox", { name: "ตำบล" }).click()
     await page.getByRole("option").first().click()
     await page.getByLabel("ตำแหน่ง", { exact: true }).fill("พนักงานเสิร์ฟ")

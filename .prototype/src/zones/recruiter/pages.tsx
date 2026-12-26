@@ -1,4 +1,4 @@
-import { Inbox, Camera, CircleCheck, ClipboardPaste, PenLine, Phone, Plus, Sparkles, Upload } from "lucide-react"
+import { Inbox, Camera, CircleCheck, ClipboardPaste, PenLine, Phone, Plus, Send, Sparkles, Upload } from "lucide-react"
 import { toast } from "@/lib/toast"
 import { ArtPicker } from "@/components/job-art"
 import { ProfilePhoto } from "@/components/profile-photo"
@@ -120,9 +120,10 @@ export function JobsPage() {
       {jobs.length === 0 && requests.length === 0 ? (
         <Empty icon={Plus} title={L("ยังไม่มีประกาศ", "No listings yet")} hint={L("ลงประกาศแรกได้ฟรี ใช้เวลาราว 2 นาที", "Your first listing is free and takes about 2 minutes")} action={<Button asChild><Link to="/employer/post">{L("ลงประกาศ", "Post a job")}</Link></Button>} />
       ) : jobs.length > 0 && (
+        // Phones: each row becomes a small block, so status, share and close are in view without swiping sideways.
         <div className="overflow-x-auto rounded-xl border">
-          <table className="w-full min-w-[560px] text-sm">
-            <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+          <table className="w-full text-sm max-sm:block sm:min-w-[560px]">
+            <thead className="bg-muted/50 max-sm:hidden text-left text-xs text-muted-foreground">
               <tr>
                 <th className="p-3 font-medium">{L("ตำแหน่ง", "Position")}</th>
                 <th className="p-3 font-medium">{L("ค่าจ้าง", "Wage")}</th>
@@ -130,19 +131,19 @@ export function JobsPage() {
                 <th className="p-3" />
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y max-sm:block">
               {jobs.map((j) => (
-                <tr key={j.id} className="hover:bg-muted/30">
+                <tr key={j.id} className="hover:bg-muted/30 max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:gap-x-3 max-sm:gap-y-2 max-sm:p-3 max-sm:[&>td]:p-0">
                   <td className="p-3">
                     <p className="font-medium">{j.title.th}</p>
                     <div className="mt-1"><JobTypeBadge type={j.type} /></div>
                   </td>
-                  <td className="p-3 tabular">
+                  <td className="p-3 tabular max-sm:text-right">
                     {wageLabel(j)}
                     <span className="text-muted-foreground">{t(unitKey[j.unit])}</span>
                   </td>
                   <td className="p-3"><StatusBadge status={j.rawStatus!} /></td>
-                  <td className="flex justify-end gap-2 p-3">
+                  <td className="flex justify-end gap-2 p-3 max-sm:[&_button]:h-9">
                     {j.rawStatus === "live" && <ShareMenu job={j} />}
                     {j.rawStatus !== "closed" && j.rawStatus !== "rejected" && (
                       <Button size="sm" variant="outline" onClick={() => close(j.id)}>{L("ปิดรับ", "Close")}</Button>
@@ -175,7 +176,7 @@ export function formToListing(f: FormData) {
     consent: f.get("consent") === "yes",
     lang: "th",
     employer: s("employer"),
-    district: s("district") || "chiang-saen",
+    district: s("district"),
     subdistrict: s("subdistrict"),
     job_title: s("jobTitle"),
     job_type: s("jobType"),
@@ -235,21 +236,25 @@ function ArtField() {
   )
 }
 
+// Usual pay unit per job type, so a monthly job does not go out as "11,000 a day". Still editable.
+const unitOf: Record<string, string> = { daily: "day", parttime: "hour", fulltime: "month" }
+
 // The listing inputs, shared by the recruiter's own form and the admin "AI request" form.
 // defaults = the employer's saved business ("My account"), editable here per listing (e.g. another branch).
 export function ListingFields({ consent = true, langs, defaults }: { consent?: boolean; langs?: string[]; defaults?: Business | null }) {
+  const [unit, setUnit] = useState("day")
   return (
     <>
       <F label={L("ชื่อร้าน / กิจการ", "Business name")} id="employer" wide><Input id="employer" name="employer" required maxLength={120} defaultValue={defaults?.name} placeholder={L("เช่น ร้านอาหารริมโขง", "e.g. Riverside Restaurant")} className="h-10" /></F>
       <LocationFields defaults={defaults} />
       <F label={L("ตำแหน่ง", "Position")} id="jobTitle" wide><Input id="jobTitle" name="jobTitle" required maxLength={120} placeholder={L("เช่น พนักงานเสิร์ฟ", "e.g. Waiter")} className="h-10" /></F>
       <F label={L("ประเภทงาน", "Job type")} id="jobType">
-        <SelectField id="jobType" name="jobType" defaultValue="daily" options={[{ value: "daily", label: L("รายวัน", "Daily") }, { value: "parttime", label: L("พาร์ทไทม์", "Part-time") }, { value: "fulltime", label: L("ประจำ", "Full-time") }]} />
+        <SelectField id="jobType" name="jobType" defaultValue="daily" onValueChange={(v) => setUnit(unitOf[v])} options={[{ value: "daily", label: L("รายวัน", "Daily") }, { value: "parttime", label: L("พาร์ทไทม์", "Part-time") }, { value: "fulltime", label: L("ประจำ", "Full-time") }]} />
       </F>
       <F label={L("จำนวนที่รับ", "People needed")} id="headcount"><Input id="headcount" name="headcount" type="number" min={1} max={999} placeholder={L("เช่น 2", "e.g. 2")} className="h-10" /></F>
       <F label={L("ค่าจ้าง (บาท)", "Wage (baht)")} id="wage"><Input id="wage" name="wage" required maxLength={40} placeholder={L("เช่น 400 หรือ 11000-12500", "e.g. 400 or 11000-12500")} className="h-10" /></F>
       <F label={L("ต่อ", "Per")} id="wageUnit">
-        <SelectField id="wageUnit" name="wageUnit" defaultValue="day" options={[{ value: "day", label: L("วัน", "Day") }, { value: "month", label: L("เดือน", "Month") }, { value: "hour", label: L("ชั่วโมง", "Hour") }]} />
+        <SelectField id="wageUnit" name="wageUnit" value={unit} onValueChange={setUnit} options={[{ value: "day", label: L("วัน", "Day") }, { value: "month", label: L("เดือน", "Month") }, { value: "hour", label: L("ชั่วโมง", "Hour") }]} />
       </F>
       <F label={L("เวลาทำงาน", "Working hours")} id="hours" wide><Input id="hours" name="hours" maxLength={120} placeholder={L("เช่น 08:00-17:00 หยุดวันอาทิตย์", "e.g. 08:00-17:00, Sundays off")} className="h-10" /></F>
       <fieldset className="grid gap-2 sm:col-span-2">
@@ -304,6 +309,12 @@ export function PostJobPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [photo, setPhoto] = useState<File | null>(null)
+  const tooBig = !!photo && photo.size > 10 * 1024 * 1024
+  // Phones start on the short way (a photo of the notice), wide screens on the form. Tabs already opened stay
+  // mounted, so looking at another one does not wipe what was typed.
+  const [tab, setTab] = useState(() => (window.matchMedia("(min-width: 640px)").matches ? "form" : "photo"))
+  const [opened, setOpened] = useState([tab])
+  const keep = (v: string) => ({ value: v, forceMount: opened.includes(v) || undefined, className: "mt-4 data-[state=inactive]:hidden" }) as const
 
   const run = async (fn: () => Promise<{ error: { message: string; code?: string } | null }>, kind: "form" | "request") => {
     setBusy(true)
@@ -373,34 +384,32 @@ export function PostJobPage() {
         </p>
       )}
       <p className="mt-1 text-sm text-muted-foreground">{L("ช่วงทดลอง: ลงประกาศฟรี · เราแปลเป็นภาษาลาว พม่า หรืออังกฤษให้ตามที่คุณเลือก", "Trial period: posting is free · we translate into Lao, Burmese or English, as you choose")}</p>
-      <Tabs defaultValue="form" className="mt-5" onValueChange={() => setError("")}>
-        <TabsList>
+      <Tabs value={tab} className="mt-5" onValueChange={(v) => (setTab(v), setOpened((o) => [...o, v]), setError(""))}>
+        <TabsList className="max-sm:h-10! max-sm:w-full max-sm:[&_svg]:hidden">
           <TabsTrigger value="form"><PenLine className="size-4" />{L("กรอกเอง", "Fill in")}</TabsTrigger>
           <TabsTrigger value="paste"><ClipboardPaste className="size-4" />{L("วางข้อความ", "Paste text")}</TabsTrigger>
           <TabsTrigger value="photo"><Upload className="size-4" />{L("อัปโหลดใบประกาศ", "Upload a notice")}</TabsTrigger>
         </TabsList>
-        <TabsContent value="form" className="mt-4">
-          <form className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2" onSubmit={submitForm}>
+        <TabsContent {...keep("form")}>
+          <form className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2 [&_:invalid]:scroll-mt-28" onSubmit={submitForm}>
             {!loading && <ListingFields defaults={business} />}
             {noFee}
-            {error && <p className="text-sm text-destructive sm:col-span-2">{error}</p>}
             <Button type="submit" className="h-10 sm:justify-self-start" disabled={busy}>{L("ส่งประกาศ", "Submit listing")}</Button>
           </form>
         </TabsContent>
-        <TabsContent value="paste" className="mt-4">
+        <TabsContent {...keep("paste")}>
           <form className="grid gap-3 rounded-xl border p-4" onSubmit={submitPaste}>
             <Label htmlFor="text">{L("วางข้อความประกาศเดิม (เช่น ที่เคยโพสต์ในกลุ่ม) ทีมงานจะใช้ AI แยกเป็นช่องและตรวจให้", "Paste your old job post (e.g. from a Facebook group). The team uses AI to sort it into fields and checks it")}</Label>
-            <Textarea id="text" name="text" required maxLength={4000} rows={6} placeholder={L("รับสมัครพนักงานเสิร์ฟ 2 อัตรา ค่าแรง 400/วัน ทำงาน 10 โมงถึง 1 ทุ่ม โทร 08x-xxx-xxxx", "Hiring 2 waiters, 400 baht/day, 10am to 7pm, call 08x-xxx-xxxx")} />
+            <Textarea id="text" name="text" required maxLength={4000} rows={6} className="min-h-36" placeholder={L("รับสมัครพนักงานเสิร์ฟ 2 อัตรา ค่าแรง 400/วัน ทำงาน 10 โมงถึง 1 ทุ่ม โทร 08x-xxx-xxxx", "Hiring 2 waiters, 400 baht/day, 10am to 7pm, call 08x-xxx-xxxx")} />
             <p className="text-xs text-muted-foreground">{L("ใส่ชื่อร้าน ตำบล ค่าจ้าง และเบอร์โทรในข้อความด้วย", "Include the business name, sub-district, wage and phone number")}</p>
             <LangsField />
             <Consent />
-            {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="h-10 justify-self-start" disabled={busy}>
-              <Sparkles className="size-4" />{L("แยกข้อมูลด้วย AI", "Sort it with AI")}
+              <Send className="size-4" />{L("ส่งให้ทีมงาน", "Send to the team")}
             </Button>
           </form>
         </TabsContent>
-        <TabsContent value="photo" className="mt-4">
+        <TabsContent {...keep("photo")}>
           <form className="grid gap-3 rounded-xl border p-4" onSubmit={submitPhoto}>
             <label className="grid cursor-pointer place-items-center rounded-xl border border-dashed px-6 py-12 text-center hover:bg-muted/40">
               <Camera className="size-8 text-muted-foreground" />
@@ -413,15 +422,16 @@ export function PostJobPage() {
                 onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
               />
             </label>
+            {tooBig && <p role="alert" className="text-sm text-destructive">{L("ไฟล์นี้ใหญ่เกิน 10 MB เลือกรูปที่เล็กลง หรือแคปหน้าจอรูปนั้นแล้วส่งแทน", "This file is over 10 MB. Choose a smaller one, or send a screenshot of it")}</p>}
             <LangsField />
             <Consent />
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="h-10 justify-self-start" disabled={busy || !photo || photo.size > 10 * 1024 * 1024}>
-              <Sparkles className="size-4" />{L("อ่านใบประกาศด้วย AI", "Read it with AI")}
+            <Button type="submit" className="h-10 justify-self-start" disabled={busy || !photo || tooBig}>
+              <Send className="size-4" />{L("ส่งให้ทีมงาน", "Send to the team")}
             </Button>
           </form>
         </TabsContent>
       </Tabs>
+      {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
     </Wrap>
   )
 }

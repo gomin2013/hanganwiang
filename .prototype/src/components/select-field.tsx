@@ -7,6 +7,7 @@ type Props = {
   id?: string
   name?: string
   required?: boolean
+  disabled?: boolean
   value?: string
   defaultValue?: string
   onValueChange?: (v: string) => void

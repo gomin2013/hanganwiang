@@ -6,7 +6,7 @@ const send = async (page: Page) => {
   await page.getByRole("tab").last().click()
   await page.locator("input[type=file]").setInputFiles({ name: "notice.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") })
   await page.getByRole("checkbox", { name: /ยินยอม|ยอมรับ/ }).last().check()
-  await page.getByRole("button", { name: "อ่านใบประกาศด้วย AI" }).click()
+  await page.getByRole("button", { name: "ส่งให้ทีมงาน" }).click()
 }
 
 test("uploads to the name the database gives", async ({ page, as, db }) => {

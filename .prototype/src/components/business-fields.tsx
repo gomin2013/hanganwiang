@@ -11,7 +11,7 @@ import { useAuth } from "@/lib/auth"
 import { L } from "@/lib/locale"
 import { usePrefs } from "@/lib/prefs"
 import { supabase } from "@/lib/supabase"
-import { districtOf, districts, type DistrictId } from "@/mock/jobs"
+import { districts, type DistrictId } from "@/mock/jobs"
 
 export type Business = { name: string; district: DistrictId | null; subdistrict: string | null; lat: number | null; lng: number | null }
 
@@ -36,13 +36,17 @@ type Pin = { lat: number; lng: number } | null
 
 // District + sub-district selects and the pin map. Writes form fields district, subdistrict, lat, lng.
 export function LocationFields({ defaults }: { defaults?: Partial<Business> | null }) {
-  const [district, setDistrict] = useState<DistrictId>(defaults?.district ?? "chiang-saen")
+  const [district, setDistrict] = useState<DistrictId | "">(defaults?.district ?? "") // no default: a shop elsewhere would send the wrong one
   const [sub, setSub] = useState(defaults?.subdistrict ?? "")
   const [pin, setPin] = useState<Pin>(defaults?.lat != null && defaults?.lng != null ? { lat: defaults.lat, lng: defaults.lng } : null)
-  const d = districtOf(district)
-  const subs = Object.keys(d.subdistricts)
-  // The chosen area (sub-district, else district). The map opens on the pin if there is one.
-  const area = Object.hasOwn(d.subdistricts, sub) ? { lat: d.subdistricts[sub][0], lng: d.subdistricts[sub][1], zoom: 13 } : { lat: d.centre[1], lng: d.centre[0], zoom: d.zoom }
+  const d = districts.find((x) => x.id === district)
+  const subs = Object.keys(d?.subdistricts ?? {})
+  // The chosen area (sub-district, else district, else the whole province). The map opens on the pin if there is one.
+  const area = !d
+    ? { lat: 20.1, lng: 100.05, zoom: 8.5 }
+    : Object.hasOwn(d.subdistricts, sub)
+      ? { lat: d.subdistricts[sub][0], lng: d.subdistricts[sub][1], zoom: 13 }
+      : { lat: d.centre[1], lng: d.centre[0], zoom: d.zoom }
   return (
     <>
       <div className="grid gap-2">
@@ -53,6 +57,7 @@ export function LocationFields({ defaults }: { defaults?: Partial<Business> | nu
           required
           value={district}
           onValueChange={(v) => (setDistrict(v as DistrictId), setSub(""), setPin(null))}
+          placeholder={L("เลือกอำเภอ", "Choose a district")}
           options={districts.map((x) => ({ value: x.id, label: L(x.name.th, x.name.en) }))}
         />
       </div>
@@ -63,9 +68,10 @@ export function LocationFields({ defaults }: { defaults?: Partial<Business> | nu
           id="subdistrict"
           name="subdistrict"
           required
+          disabled={!d}
           value={subs.includes(sub) ? sub : ""}
           onValueChange={(v) => (setSub(v), setPin(null))} // the old pin was for the old place
-          placeholder={L("เลือกตำบล", "Choose a sub-district")}
+          placeholder={d ? L("เลือกตำบล", "Choose a sub-district") : L("เลือกอำเภอก่อน", "Choose a district first")}
           options={subs.map((s) => ({ value: s, label: s }))}
         />
       </div>
