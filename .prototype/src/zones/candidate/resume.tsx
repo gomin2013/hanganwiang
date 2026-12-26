@@ -35,6 +35,7 @@ const blank = {
   birth_date: "",
   nationality: "",
   show_personal: false,
+  hidden_employers: [] as string[], // one per line in the form
 }
 type Form = typeof blank
 
@@ -74,13 +75,13 @@ export function ResumePage() {
     setError("")
     setMsg("")
     // Optional fields: "" in the form = null in the table.
-    const body = { ...patch, ...("gender" in patch && { gender: patch.gender || null }), ...("birth_date" in patch && { birth_date: patch.birth_date || null }), ...("nationality" in patch && { nationality: patch.nationality || null }) }
+    const body = { ...patch, ...("gender" in patch && { gender: patch.gender || null }), ...("birth_date" in patch && { birth_date: patch.birth_date || null }), ...("nationality" in patch && { nationality: patch.nationality || null }), ...(patch.hidden_employers && { hidden_employers: patch.hidden_employers.map((x) => x.trim()).filter(Boolean) }) }
     const q = row
       ? supabase!.from("resumes").update(body).eq("id", row.id)
       : supabase!.from("resumes").insert(body)
     const { data, error } = await q.select(RESUME_COLS).single()
     setBusy(false)
-    if (error) return setError(error.message.includes("phone") ? t("errPhone") : error.message.includes("birth_date") ? t("errAge") : error.message)
+    if (error) return setError(error.message.includes("phone") ? t("errPhone") : error.message.includes("birth_date") ? t("errAge") : error.message.includes("hidden_employers") ? t("errHideFrom") : error.message)
     setRow(data as Resume)
     window.dispatchEvent(new Event(RESUME_SAVED)) // the language menu follows "languages spoken"
     if (done) (setMsg(done), toast.success(done))
@@ -245,6 +246,19 @@ export function ResumePage() {
               <span className="block text-xs text-muted-foreground">{t("showPersonalHint")}</span>
             </span>
           </label>
+          <div className="grid gap-2 sm:col-span-2">
+            <Label htmlFor="hidden_employers">{t("hideFrom")}</Label>
+            <Textarea
+              id="hidden_employers"
+              rows={2}
+              maxLength={500}
+              aria-describedby="hidden_employers_hint"
+              placeholder={t("hideFromEg")}
+              value={form.hidden_employers.join("\n")}
+              onChange={(e) => set("hidden_employers", e.target.value.split("\n"))}
+            />
+            <p id="hidden_employers_hint" className="text-xs text-muted-foreground">{t("hideFromHint")}</p>
+          </div>
         </div>
 
         {/* Two ways in (like the employer's post page): write it all, or tell the team in your own words. */}

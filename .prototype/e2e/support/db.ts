@@ -66,6 +66,7 @@ export const resume = (over: Record<string, unknown> = {}) => ({
   birth_date: null,
   nationality: null,
   show_personal: false,
+  hidden_employers: [],
   published: true,
   review: "approved",
   review_note: null,

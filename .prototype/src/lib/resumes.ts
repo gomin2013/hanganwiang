@@ -30,10 +30,12 @@ export type Resume = ResumeText & {
   birth_date: string | null
   nationality: "thai" | "lao" | "myanmar" | "other" | null
   show_personal: boolean
+  // Names or phones of employers who must not see it in "Find people" (is_hidden_employer in the database). Never sent to employers.
+  hidden_employers: string[]
 }
 
 export const RESUME_COLS =
-  "id,updated_at,full_name,phone,district,languages,docs,job_types,wants,experience,skills,about,ai_status,ai,published,review,review_note,ai_request,gender,birth_date,nationality,show_personal"
+  "id,updated_at,full_name,phone,district,languages,docs,job_types,wants,experience,skills,about,ai_status,ai,published,review,review_note,ai_request,gender,birth_date,nationality,show_personal,hidden_employers"
 
 // What an employer sees of gender / age / nationality (employer pages: Thai or English). Empty when the seeker did not share.
 const genderTh: Record<string, string> = { male: L("ชาย", "Male"), female: L("หญิง", "Female"), other: L("เพศทางเลือก", "Other gender") }
