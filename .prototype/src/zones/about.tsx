@@ -1,0 +1,163 @@
+// /about (job seekers, 4 languages) and /employer/about (employers: Thai or English, like the rest of /employer).
+// Facts only: what the site does today (steering/product.md). Change these when pricing or scope changes.
+import { Building2, Globe, HandCoins, Languages, MapPin, Phone, Send, ShieldCheck, Sparkles } from "lucide-react"
+import { useGSAP } from "@gsap/react"
+import gsap from "gsap"
+import { useRef, type ComponentType, type ReactNode } from "react"
+import { Link } from "react-router"
+
+import { L } from "@/lib/locale"
+import { still } from "@/components/job-panel"
+import { Button } from "@/components/ui/button"
+import type { Lang } from "@/lib/i18n"
+import { usePrefs } from "@/lib/prefs"
+
+type Point = { icon: ComponentType<{ className?: string }>; title: string; body: string }
+
+function About({ kicker, title, intro, points, cta }: { kicker: string; title: string; intro: string; points: Point[]; cta: ReactNode }) {
+  const root = useRef<HTMLDivElement>(null)
+  // Heading block, then the points one by one.
+  useGSAP(
+    () => {
+      if (still()) return
+      gsap
+        .timeline({ defaults: { ease: "power3.out", duration: 0.6 } })
+        .from("[data-rise]", { autoAlpha: 0, y: 18, stagger: 0.08 })
+        .from("li", { autoAlpha: 0, y: 14, stagger: 0.06, duration: 0.45 }, "-=0.3")
+    },
+    { scope: root },
+  )
+  return (
+    <div ref={root} className="mx-auto w-full max-w-4xl px-4 py-10 lg:px-6">
+      <p data-rise className="text-sm font-medium text-brand-strong">{kicker}</p>
+      <h1 data-rise className="mt-2 max-w-2xl text-3xl leading-tight font-semibold tracking-tight md:text-4xl">{title}</h1>
+      <p data-rise className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">{intro}</p>
+      <div data-rise className="mt-6">{cta}</div>
+      <ul className="mt-10 grid gap-x-8 gap-y-6 border-t pt-8 sm:grid-cols-2">
+        {points.map((p) => (
+          <li key={p.title} className="flex gap-3">
+            <p.icon className="mt-0.5 size-5 shrink-0 text-primary" />
+            <div>
+              <p className="font-medium">{p.title}</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+type Text = { kicker: string; title: string; intro: string; cta: string; points: [string, string][] }
+
+const seeker: Record<Lang, Text> = {
+  th: {
+    kicker: "เกี่ยวกับหางานเวียง",
+    title: "งานใกล้บ้านในเชียงราย อ่านได้ทั้งไทย ลาว พม่า อังกฤษ",
+    intro: "เรารวมประกาศงานจากร้าน ที่พัก สวน และบริษัทในอำเภอเชียงแสน แม่สาย แม่จัน เมืองเชียงราย เวียงเชียงรุ้ง และเชียงของ ให้ค้นง่ายในที่เดียว แทนการเลื่อนหาในกลุ่ม Facebook",
+    cta: "ดูงานทั้งหมด",
+    points: [
+      ["ฟรีสำหรับคนหางาน", "ไม่ต้องสมัครสมาชิก ไม่มีค่าธรรมเนียม เราไม่เก็บเงินคนหางานทุกกรณี"],
+      ["ส่งเรซูเม่สมัครได้เลย", "ทำเรซูเม่ครั้งเดียว ทีมงานตรวจให้ แล้วกดสมัครงานไหนก็ได้ นายจ้างโทรกลับเอง ไม่มีค่านายหน้า"],
+      ["อ่านได้ 4 ภาษา", "ประกาศถูกแปลเป็นภาษาลาว พม่า และอังกฤษ เปลี่ยนภาษาได้ที่มุมขวาบน"],
+      ["บอกเอกสารที่รับ", "ทุกประกาศระบุว่ารับบัตรประชาชน MOU หรือบัตรชมพู"],
+      ["งานในพื้นที่จริง", "ทุกประกาศมีตำบลและหมุดบนแผนที่ เลือกงานใกล้บ้านได้"],
+      ["ตรวจก่อนขึ้นเว็บ", "ทีมงานตรวจทุกประกาศ ถ้ามีคนขอเงินเพื่อแลกงาน แจ้งเราได้ทันที"],
+    ],
+  },
+  lo: {
+    kicker: "ກ່ຽວກັບຫາງານວຽງ",
+    title: "ວຽກໃກ້ບ້ານໃນຊຽງຣາຍ ອ່ານໄດ້ທັງໄທ ລາວ ມຽນມາ ອັງກິດ",
+    intro: "ພວກເຮົາລວບລວມປະກາດວຽກຈາກຮ້ານ ທີ່ພັກ ສວນ ແລະບໍລິສັດໃນເມືອງຊຽງແສນ ແມ່ສາຍ ແມ່ຈັນ ເມືອງຊຽງຣາຍ ວຽງຊຽງຮຸ້ງ ແລະຊຽງຂອງ ໃຫ້ຊອກງ່າຍໃນບ່ອນດຽວ",
+    cta: "ເບິ່ງວຽກທັງໝົດ",
+    points: [
+      ["ຟຣີສຳລັບຄົນຊອກວຽກ", "ບໍ່ຕ້ອງສະໝັກສະມາຊິກ ບໍ່ມີຄ່າທຳນຽມ ພວກເຮົາບໍ່ເກັບເງິນຄົນຊອກວຽກທຸກກໍລະນີ"],
+      ["ສົ່ງຊີວະປະຫວັດສະໝັກໄດ້ເລີຍ", "ເຮັດຊີວະປະຫວັດຄັ້ງດຽວ ທີມງານກວດໃຫ້ ແລ້ວກົດສະໝັກວຽກໃດກໍໄດ້ ນາຍຈ້າງໂທກັບເອງ ບໍ່ມີຄ່ານາຍໜ້າ"],
+      ["ອ່ານໄດ້ 4 ພາສາ", "ປະກາດຖືກແປເປັນພາສາລາວ ມຽນມາ ແລະ ອັງກິດ ປ່ຽນພາສາໄດ້ທີ່ມຸມຂວາເທິງ"],
+      ["ບອກເອກະສານທີ່ຮັບ", "ທຸກປະກາດລະບຸວ່າຮັບບັດປະຈຳຕົວ MOU ຫຼືບັດສີບົວ"],
+      ["ວຽກໃນພື້ນທີ່ແທ້", "ທຸກປະກາດມີຕາແສງ ແລະໝຸດເທິງແຜນທີ່ ເລືອກວຽກໃກ້ບ້ານໄດ້"],
+      ["ກວດກ່ອນຂຶ້ນເວັບ", "ທີມງານກວດທຸກປະກາດ ຖ້າມີຄົນຂໍເງິນເພື່ອແລກວຽກ ແຈ້ງພວກເຮົາໄດ້ທັນທີ"],
+    ],
+  },
+  my: {
+    kicker: "ဟန်ငန်ဝီယန်း အကြောင်း",
+    title: "ချင်းရိုင်ရှိ အိမ်နီးအလုပ်များ၊ ထိုင်း လာအို မြန်မာ အင်္ဂလိပ် ဘာသာဖြင့် ဖတ်နိုင်",
+    intro: "ချင်းဆိန်၊ မဲဆိုင်၊ မယ်ချန်၊ ချင်းရိုင်မြို့၊ ဝီယန်ချင်းရုန်းနှင့် ချင်းခေါင်ရှိ ဆိုင်များ၊ တည်းခိုခန်းများ၊ ခြံများနှင့် ကုမ္ပဏီများ၏ အလုပ်ကြော်ငြာများကို တစ်နေရာတည်းတွင် လွယ်ကူစွာ ရှာနိုင်အောင် စုစည်းထားပါသည်",
+    cta: "အလုပ်အားလုံး ကြည့်ရန်",
+    points: [
+      ["အလုပ်ရှာသူများအတွက် အခမဲ့", "အဖွဲ့ဝင်စာရင်း မလိုပါ၊ အခကြေးငွေ မရှိပါ။ အလုပ်ရှာသူထံမှ မည်သည့်အခါမျှ ငွေမယူပါ"],
+      ["ကိုယ်ရေးရာဇဝင်ဖြင့် လျှောက်ပါ", "ကိုယ်ရေးရာဇဝင် တစ်ခါရေးပါ၊ အဖွဲ့က စစ်ပေးမည်၊ ပြီးလျှင် မည်သည့်အလုပ်ကိုမဆို လျှောက်ပါ။ အလုပ်ရှင်က ပြန်ဖုန်းဆက်မည်၊ ကော်မရှင် မရှိ"],
+      ["ဘာသာ ၄ မျိုးဖြင့် ဖတ်နိုင်", "ကြော်ငြာများကို လာအို၊ မြန်မာနှင့် အင်္ဂလိပ်ဘာသာသို့ ပြန်ဆိုထားသည်။ ညာဘက်အပေါ်ထောင့်တွင် ဘာသာပြောင်းနိုင်သည်"],
+      ["လက်ခံသော စာရွက်စာတမ်း", "ကြော်ငြာတိုင်းတွင် မှတ်ပုံတင်၊ MOU သို့မဟုတ် ပန်းရောင်ကတ် လက်ခံမခံ ဖော်ပြထားသည်"],
+      ["ဒေသတွင်း အလုပ်အစစ်", "ကြော်ငြာတိုင်းတွင် ရပ်ကွက်နှင့် မြေပုံပေါ်တွင် တည်နေရာ ပါရှိသည်"],
+      ["မတင်မီ စစ်ဆေးသည်", "ကြော်ငြာတိုင်းကို အဖွဲ့က စစ်ဆေးသည်။ အလုပ်အတွက် ငွေတောင်းသူရှိပါက ချက်ချင်း အကြောင်းကြားပါ"],
+    ],
+  },
+  en: {
+    kicker: "About HaNganWiang",
+    title: "Jobs near home in Chiang Rai, in Thai, Lao, Burmese and English",
+    intro: "We gather job posts from shops, guesthouses, farms and companies in Chiang Saen, Mae Sai, Mae Chan, Mueang Chiang Rai, Wiang Chiang Rung and Chiang Khong into one place that is easy to search, instead of scrolling Facebook groups.",
+    cta: "See all jobs",
+    points: [
+      ["Free for job seekers", "No sign-up needed, no fees. We never charge job seekers."],
+      ["Apply with your résumé", "Write a résumé once, the team checks it, then apply to any job. The employer calls you back. No commission."],
+      ["Read it in 4 languages", "Posts are translated into Lao, Burmese and English. Switch language at the top right."],
+      ["Documents accepted", "Every post says whether it takes a Thai ID, MOU or pink card."],
+      ["Real local jobs", "Every post has its sub-district and a pin on the map, so you can pick jobs near home."],
+      ["Checked before going live", "The team checks every post. If anyone asks you for money in exchange for a job, tell us."],
+    ],
+  },
+}
+const seekerIcons = [HandCoins, Send, Languages, ShieldCheck, MapPin, Sparkles]
+
+export function AboutPage() {
+  const { lang } = usePrefs()
+  const x = seeker[lang]
+  return (
+    <About
+      kicker={x.kicker}
+      title={x.title}
+      intro={x.intro}
+      points={x.points.map(([title, body], i) => ({ icon: seekerIcons[i], title, body }))}
+      cta={
+        <Button asChild size="lg">
+          <Link to="/">{x.cta}</Link>
+        </Button>
+      }
+    />
+  )
+}
+
+export function EmployerAboutPage() {
+  return (
+    <About
+      kicker={L("เกี่ยวกับหางานเวียง สำหรับนายจ้าง", "About HaNganWiang for employers")}
+      title={L("หาคนในพื้นที่ ทั้งคนไทย ลาว พม่า และคนที่อ่านอังกฤษ จากประกาศเดียว", "Reach local Thai, Lao, Burmese and English-reading workers with one listing")}
+      intro={L(
+        "ลงประกาศครั้งเดียว ทีมงานตรวจและแปลให้ คนหางานในเชียงแสน แม่สาย แม่จัน เมืองเชียงราย เวียงเชียงรุ้ง และเชียงของ เห็นประกาศในภาษาของตัวเอง แล้วส่งเรซูเม่มาสมัคร",
+        "Post once and the team checks and translates it. Job seekers in Chiang Saen, Mae Sai, Mae Chan, Mueang Chiang Rai, Wiang Chiang Rung and Chiang Khong read it in their own language and apply with a résumé",
+      )}
+      points={[
+        { icon: HandCoins, title: L("ช่วงทดลองลงประกาศฟรี", "Free to post during the trial"), body: L("ไม่มีค่าลงประกาศ ไม่มีค่านายหน้าต่อคนที่จ้าง", "No posting fee and no fee per hire") },
+        { icon: Languages, title: L("แปลเป็นลาว พม่า อังกฤษให้", "Translated into Lao, Burmese and English"), body: L("ทีมงานแปลเป็นภาษาที่คุณเลือก ให้แรงงานข้ามชาติและคนที่อ่านอังกฤษเข้าใจตรงกัน", "The team translates into the languages you pick, so migrant workers and English readers understand the same thing") },
+        { icon: Sparkles, title: L("ไม่ต้องพิมพ์เองก็ได้", "No need to type it all"), body: L("วางข้อความเดิมจาก Facebook หรืออัปโหลดรูปใบประกาศรับสมัคร ทีมงานใช้ AI ทำประกาศให้", "Paste your old Facebook post or upload a photo of your job notice; the team uses AI to make the listing") },
+        { icon: Phone, title: L("ผู้สมัครส่งเรซูเม่มาให้", "Applicants send you a résumé"), body: L("แจ้งเตือนที่เมนู \"ผู้สมัคร\" เรซูเม่ผ่านการตรวจจากทีมงานแล้ว ดูแล้วโทรกลับตามเบอร์ในเรซูเม่ ไม่ต้องเปิดเผยเบอร์ของคุณในประกาศ", "You are notified under \"Applicants\". Résumés are checked by the team; call back on the number in the résumé, without putting your own number in the listing") },
+        { icon: ShieldCheck, title: L("ตรวจตามกฎหมาย", "Checked against the law"), body: L("เราตรวจว่าประกาศไม่เรียกเก็บเงินผู้สมัคร และระบุเอกสารทำงานที่รับ (MOU, บัตรชมพู) ชัดเจน", "We check that listings never charge applicants and clearly state the work documents accepted (MOU, pink card)") },
+        { icon: Globe, title: L("ไม่ใช่บริษัทจัดหางาน", "Not a recruitment agency"), body: L("เราเป็นกระดานประกาศ ไม่จัดส่งคนงานและไม่ถือเงินค่าจ้าง การจ้างงานตกลงกันเองระหว่างคุณกับผู้สมัคร", "We are a job board: we do not supply workers or hold wages. You and the applicant agree on the job yourselves") },
+      ]}
+      cta={
+        <div className="flex flex-wrap gap-2">
+          <Button asChild size="lg">
+            <Link to="/employer/post">
+              <Building2 className="size-4" />
+              {L("ลงประกาศ", "Post a job")}
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link to="/employer/help">{L("วิธีใช้งาน", "How it works")}</Link>
+          </Button>
+        </div>
+      }
+    />
+  )
+}

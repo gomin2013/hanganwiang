@@ -1,43 +1,67 @@
-import { Building2, Search, ShieldCheck } from "lucide-react"
-import { BrowserRouter, Link, Route, Routes } from "react-router"
+import { Toaster } from "@/lib/toast"
+import { lazy, Suspense } from "react"
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router"
 
-import { BrandLockup, PrefsMenu } from "@/components/brand"
+import { DevLogins } from "@/components/dev-logins"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { PrefsProvider, usePrefs } from "@/lib/prefs"
+import { AuthProvider, RequireRole } from "@/lib/auth"
+import { routerBase } from "@/lib/locale"
+import { PrefsProvider } from "@/lib/prefs"
 import { StoreProvider } from "@/lib/store"
-import * as A from "@/zones/admin/admin"
-import * as C from "@/zones/candidate/pages"
-import { SearchPage } from "@/zones/candidate/search"
+import { JobsRoute, SearchPage } from "@/zones/candidate/search"
 import { CandidateShell } from "@/zones/candidate/shell"
-import * as R from "@/zones/recruiter/pages"
-import { RecruiterShell } from "@/zones/recruiter/shell"
+import { AuthPage, LoginProvider, LoginRoute, ResetPasswordPage } from "@/zones/login"
+import { NotificationsPage } from "@/components/notification-bell"
+import { NotificationsProvider } from "@/lib/notifications"
 
-// Prototype entry: pick a zone. Real app routes by login role.
-function ZonePicker() {
-  const { t } = usePrefs()
-  const zones = [
-    { to: "/c", icon: Search, title: t("zoneCandidate"), body: "ค้นหางานบนแผนที่ สมัคร โปรไฟล์ 3 ภาษา" },
-    { to: "/r", icon: Building2, title: t("zoneRecruiter"), body: "ลงประกาศ ดูผู้สมัคร ค้นหาคน แพ็กเกจ" },
-    { to: "/a", icon: ShieldCheck, title: t("zoneAdmin"), body: "ตอบเรื่องที่ติดต่อ ตรวจประกาศ ภาพรวม" },
-  ]
-  return (
-    <div className="mx-auto grid min-h-[100dvh] max-w-4xl content-center gap-8 px-4 py-10">
-      <div className="flex items-center justify-between">
-        <BrandLockup sub={t("tagline")} />
-        <PrefsMenu />
-      </div>
-      <div className="grid gap-3 md:grid-cols-3">
-        {zones.map((z) => (
-          <Link key={z.to} to={z.to} className="group rounded-xl border bg-card p-5 transition-colors hover:border-primary">
-            <z.icon className="size-6 text-primary" />
-            <p className="mt-4 font-semibold">{z.title}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{z.body}</p>
-          </Link>
-        ))}
-      </div>
-      <p className="text-xs text-muted-foreground">Prototype · ข้อมูลทั้งหมดเป็นตัวอย่าง ไม่มีบุคคลหรือร้านจริง</p>
-    </div>
-  )
+// Each area is its own chunk, so a job seeker on a phone downloads search + sign-in, not the employer pages or the
+// long legal texts. main.tsx reloads once when a chunk is gone after a deploy.
+const dashboard = () => import("@/zones/candidate/dashboard")
+const CandidateDashboard = lazy(() => dashboard().then((m) => ({ default: m.CandidateDashboard })))
+const OverviewPage = lazy(() => dashboard().then((m) => ({ default: m.OverviewPage })))
+const about = () => import("@/zones/about")
+const AboutPage = lazy(() => about().then((m) => ({ default: m.AboutPage })))
+const EmployerAboutPage = lazy(() => about().then((m) => ({ default: m.EmployerAboutPage })))
+const privacy = () => import("@/zones/privacy")
+const PrivacyPage = lazy(() => privacy().then((m) => ({ default: m.PrivacyPage })))
+const terms = () => import("@/zones/terms")
+const TermsPage = lazy(() => terms().then((m) => ({ default: m.TermsPage })))
+const candidates = () => import("@/zones/recruiter/candidates")
+const CandidatesPage = lazy(() => candidates().then((m) => ({ default: m.CandidatesPage })))
+const applicants = () => import("@/zones/recruiter/applicants")
+const ApplicantsPage = lazy(() => applicants().then((m) => ({ default: m.ApplicantsPage })))
+const resume = () => import("@/zones/candidate/resume")
+const ResumePage = lazy(() => resume().then((m) => ({ default: m.ResumePage })))
+const applications = () => import("@/zones/candidate/applications")
+const ApplicationsPage = lazy(() => applications().then((m) => ({ default: m.ApplicationsPage })))
+const landing = () => import("@/zones/recruiter/landing")
+const EmployerGate = lazy(() => landing().then((m) => ({ default: m.EmployerGate })))
+const help = () => import("@/zones/help")
+const HelpPage = lazy(() => help().then((m) => ({ default: m.HelpPage })))
+const candidatePages = () => import("@/zones/candidate/pages")
+const ContactPage = lazy(() => candidatePages().then((m) => ({ default: m.ContactPage })))
+const NewsPage = lazy(() => candidatePages().then((m) => ({ default: m.NewsPage })))
+const ProfilePage = lazy(() => candidatePages().then((m) => ({ default: m.ProfilePage })))
+const SavedPage = lazy(() => candidatePages().then((m) => ({ default: m.SavedPage })))
+const employerPages = () => import("@/zones/recruiter/pages")
+const AccountPage = lazy(() => employerPages().then((m) => ({ default: m.AccountPage })))
+const BillingPage = lazy(() => employerPages().then((m) => ({ default: m.BillingPage })))
+const JobsPage = lazy(() => employerPages().then((m) => ({ default: m.JobsPage })))
+const PostJobPage = lazy(() => employerPages().then((m) => ({ default: m.PostJobPage })))
+
+// Admin code loads only for admins; access itself is enforced by RLS, the route guard is just UX (ADR-011).
+const AdminRoutes = lazy(() => import("@/zones/admin/admin"))
+const AdminLoginPage = lazy(() => import("@/zones/admin/login"))
+
+// Old paths (/c/..., /r/...) from before 2026-12-23 still work: links were already shared.
+function Moved() {
+  const { pathname, search } = useLocation()
+  const to = pathname
+    .replace(/^\/c(?=\/|$)/, "")
+    .replace(/^\/r(?=\/|$)/, "/employer")
+    .replace(/\/billing$/, "/plans")
+    .replace(/\/profile$/, "/account")
+  return <Navigate to={(to || "/") + search} replace />
 }
 
 export default function App() {
@@ -45,41 +69,81 @@ export default function App() {
     <PrefsProvider>
       <StoreProvider>
         <TooltipProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route index element={<ZonePicker />} />
-            <Route path="c" element={<CandidateShell />}>
-              <Route index element={<SearchPage />} />
-              <Route path="jobs/:id" element={<C.JobDetailPage />} />
-              <Route path="news" element={<C.NewsPage />} />
-              <Route path="applications" element={<C.ApplicationsPage />} />
-              <Route path="messages" element={<C.MessagesPage />} />
-              <Route path="profile" element={<C.ProfilePage />} />
-              <Route path="help" element={<C.HelpPage />} />
-            </Route>
-            <Route path="r" element={<RecruiterShell />}>
-              <Route index element={<R.DashboardPage />} />
-              <Route path="post" element={<R.PostJobPage />} />
-              <Route path="jobs" element={<R.JobsPage />} />
-              <Route path="applicants" element={<R.ApplicantsPage />} />
-              <Route path="candidates" element={<R.CandidatesPage />} />
-              <Route path="shortlist" element={<R.ShortlistPage />} />
-              <Route path="inbox" element={<R.InboxPage />} />
-              <Route path="company" element={<R.CompanyPage />} />
-              <Route path="billing" element={<R.BillingPage />} />
-              <Route path="help" element={<C.HelpPage from="recruiter" />} />
-            </Route>
-            <Route path="a" element={<A.AdminShell />}>
-              <Route index element={<A.OverviewPage />} />
-              <Route path="support" element={<A.SupportPage />} />
-              <Route path="moderation" element={<A.ModerationPage />} />
-              <Route path="translate" element={<A.TranslatePage />} />
-              <Route path="users" element={<A.UsersPage />} />
-              <Route path="billing" element={<A.AdminBillingPage />} />
-              <Route path="settings" element={<A.SettingsPage />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
+          <BrowserRouter basename={routerBase}>
+            <AuthProvider>
+              <LoginProvider>
+              <NotificationsProvider>
+              <Toaster />
+              <Suspense fallback={null}>
+              <Routes>
+                {/* Home = job seekers. Browsing and calling an employer need no account. */}
+                <Route element={<CandidateShell />}>
+                  <Route element={<JobsRoute />}>
+                    <Route index element={null} />
+                    <Route path="jobs/:code" element={null} />
+                  </Route>
+                  <Route path="news" element={<NewsPage />} />
+                  <Route path="saved" element={<SavedPage />} />
+                  <Route path="help" element={<HelpPage />} />
+                  <Route path="contact" element={<ContactPage />} />
+                  <Route path="login" element={<LoginRoute />} />
+                  <Route path="sign_in" element={<AuthPage initial="signin" />} />
+                  <Route path="sign_up" element={<AuthPage initial="signup" />} />
+                  <Route path="reset_password" element={<ResetPasswordPage />} />
+                  <Route path="about" element={<AboutPage />} />
+                  <Route path="privacy" element={<PrivacyPage />} />
+                  <Route path="terms" element={<TermsPage />} />
+                </Route>
+                {/* Job seeker's dashboard (same layout as the employer's). /saved above stays for guests. */}
+                <Route path="account" element={<RequireRole role="candidate"><CandidateDashboard /></RequireRole>}>
+                  <Route index element={<OverviewPage />} />
+                  <Route path="saved" element={<SavedPage />} />
+                  {/* Same search as /, inside the signed-in layout. */}
+                  <Route path="search/:code?" element={<SearchPage />} />
+                  <Route path="resume" element={<ResumePage />} />
+                  <Route path="applications" element={<ApplicationsPage />} />
+                  <Route path="notifications" element={<NotificationsPage />} />
+                  <Route path="profile" element={<ProfilePage />} />
+                  <Route path="help" element={<HelpPage />} />
+                  <Route path="contact" element={<ContactPage />} />
+                </Route>
+                {/* Employers: an intro for guests, their dashboard once signed in. */}
+                <Route path="employer" element={<EmployerGate />}>
+                  <Route index element={<JobsPage />} />
+                  <Route path="post" element={<PostJobPage />} />
+                  <Route path="applicants" element={<ApplicantsPage />} />
+                  <Route path="candidates" element={<CandidatesPage />} />
+                  <Route path="notifications" element={<NotificationsPage />} />
+                  <Route path="profile" element={<AccountPage />} />
+                  <Route path="plans" element={<BillingPage />} />
+                  <Route path="about" element={<EmployerAboutPage />} />
+                  <Route path="help" element={<HelpPage from="recruiter" />} />
+                  <Route path="contact" element={<ContactPage from="recruiter" />} />
+                </Route>
+                {/* Team sign-in has its own path and look, apart from the public /login. */}
+                <Route
+                  path="admin/login"
+                  element={<AdminLoginPage />}
+                />
+                <Route
+                  path="admin/*"
+                  element={
+                    <RequireRole role="admin">
+                      <AdminRoutes />
+                    </RequireRole>
+                  }
+                />
+                <Route path="c/*" element={<Moved />} />
+                <Route path="r/*" element={<Moved />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+              </Suspense>
+              {/* Local only (stripped from the production build): quick ways into every login. */}
+              {import.meta.env.DEV && <DevLogins />}
+              </NotificationsProvider>
+              </LoginProvider>
+            </AuthProvider>
+          </BrowserRouter>
         </TooltipProvider>
       </StoreProvider>
     </PrefsProvider>

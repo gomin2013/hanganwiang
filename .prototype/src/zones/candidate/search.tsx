@@ -1,33 +1,104 @@
-import { List, Map as MapIcon, Search, SearchX, ShieldCheck, Zap } from "lucide-react"
-import { useMemo, useState } from "react"
+import { ChevronLeft, ChevronRight, List, Map as MapIcon, Search, SearchX, ShieldCheck, Zap } from "lucide-react"
+import { useMemo, useRef, useState } from "react"
+import { Link, useLocation, useMatch, useNavigate, useSearchParams } from "react-router"
+
+import { useGSAP } from "@gsap/react"
+import gsap from "gsap"
 
 import { JobCard } from "@/components/job-card"
+import { JobPanel, opensInPanel, still } from "@/components/job-panel"
+import { MapFooter, SiteFooter } from "@/components/site-footer"
 import { inBounds, JobMap, type Bounds } from "@/components/job-map"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { usePrefs } from "@/lib/prefs"
-import { useStore } from "@/lib/store"
+import { useSaveToggle } from "@/lib/store"
 import { cn } from "@/lib/utils"
-import { districts, liveJobs, type JobType } from "@/mock/jobs"
+import { useListings } from "@/lib/listings"
+import { JobDetailPage } from "@/zones/candidate/pages"
+import { districts, type DistrictId, type JobType } from "@/mock/jobs"
 
 type TypeFilter = "all" | JobType
 
+const PER_PAGE = 10
+
+// / and /jobs/<code>: one component for both, so opening the side panel does not reload the list and map.
+export function JobsRoute() {
+  const code = useMatch("/jobs/:code")?.params.code
+  const { state } = useLocation()
+  return code && !state?.quick ? <JobDetailPage code={code} /> : <SearchPage />
+}
+
 export function SearchPage() {
   const { t, lang } = usePrefs()
-  const { saved, toggleSaved } = useStore()
-  const [q, setQ] = useState("")
-  const [type, setType] = useState<TypeFilter>("all")
-  const [foreignOk, setForeignOk] = useState(false)
-  const [startNow, setStartNow] = useState(false)
-  const [bounds, setBounds] = useState<Bounds | null>(null)
+  const { saved, toggleSaved } = useSaveToggle()
+  const { jobs: liveJobs, loading } = useListings({ live: true })
+  // Filters, view and page live in the URL so a link shares exactly this search:
+  // ?d=mae-sai&q=เสิร์ฟ&type=daily&foreign=1&now=1&view=list&page=2. Defaults are left out of the URL.
+  // ponytail: map bounds ("search this area") stay local; add ?bbox= if people share map areas.
+  const [params, setParams] = useSearchParams()
+  const { pathname, state } = useLocation()
+  const setParam = (k: string, v: string | null) =>
+    setParams(
+      (p) => {
+        if (v) p.set(k, v)
+        else p.delete(k)
+        if (k !== "page") p.delete("page") // new filter = back to page 1
+        return p
+      },
+      { replace: true, state },
+    )
+  const urlDistrict = params.get("d")
+  const district: DistrictId = districts.some((d) => d.id === urlDistrict)
+    ? (urlDistrict as DistrictId)
+    : ((localStorage.getItem("hw.district") as DistrictId | null) ?? "chiang-saen")
+  const pickDistrict = (d: DistrictId) => {
+    localStorage.setItem("hw.district", d)
+    setBoundsState(null)
+    setParam("d", d) // also drops ?page
+  }
+  const q = params.get("q") ?? ""
+  const setQ = (v: string) => setParam("q", v)
+  const urlType = params.get("type")
+  const type: TypeFilter = urlType === "daily" || urlType === "parttime" || urlType === "fulltime" ? urlType : "all"
+  const setType = (v: TypeFilter) => setParam("type", v === "all" ? null : v)
+  const foreignOk = params.get("foreign") === "1"
+  const setForeignOk = (v: boolean) => setParam("foreign", v ? "1" : null)
+  const startNow = params.get("now") === "1"
+  const setStartNow = (v: boolean) => setParam("now", v ? "1" : null)
+  const [bounds, setBoundsState] = useState<Bounds | null>(null)
+  const setBounds = (b: Bounds | null) => {
+    setBoundsState(b)
+    if (params.has("page")) setParam("page", null)
+  }
   const [activeId, setActiveId] = useState<string | null>(null)
-  const [mobileView, setMobileView] = useState<"list" | "map">("list")
+  // "map": desktop = list + map side by side, mobile = map only. "list": list only (wide grid on desktop).
+  // No ?view = the screen's default, so a shared link opens well on both phone and desktop.
+  const urlView = params.get("view")
+  const view: "list" | "map" =
+    urlView === "list" || urlView === "map" ? urlView : window.matchMedia("(min-width: 768px)").matches ? "map" : "list"
+  const setView = (v: "list" | "map") => setParam("view", v)
+  // Quick view: the side panel's URL is the job's own link, /jobs/<code>, with the filters kept behind it.
+  // state.quick = opened from this list; anyone else opening the link gets the full page (JobsRoute).
+  const navigate = useNavigate()
+  const home = pathname.startsWith("/account/search") ? "/account/search" : "/"
+  const openJob = pathname.match(/^\/(?:jobs|account\/search)\/([^/]+)/)?.[1] ?? null
+  // window.location: the panel closes after an animation, and the filters may have changed meanwhile.
+  const setOpenJob = (code: string | null) =>
+    navigate(
+      { pathname: code ? `${home === "/" ? "/jobs" : home}/${code}` : home, search: window.location.search },
+      { replace: true, state: code ? { quick: true } : null },
+    )
+  const page = Math.max(1, Number(params.get("page")) || 1)
+  const setPage = (n: number) => setParam("page", n > 1 ? String(n) : null)
+  const listRef = useRef<HTMLElement>(null)
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase()
     return liveJobs
+      .filter((j) => j.district === district)
       .filter((j) => type === "all" || j.type === type)
       .filter((j) => !foreignOk || j.docs.includes("mou") || j.docs.includes("pinkCard"))
       .filter((j) => !startNow || j.startNow)
@@ -39,21 +110,35 @@ export function SearchPage() {
           j.subdistrict.includes(needle),
       )
       .sort((a, b) => a.postedDays - b.postedDays)
-  }, [q, type, foreignOk, startNow])
+  }, [liveJobs, district, q, type, foreignOk, startNow])
 
   const visible = filtered.filter((j) => inBounds(j, bounds))
+  const pages = Math.max(1, Math.ceil(visible.length / PER_PAGE))
+  const current = Math.min(page, pages)
+  const shown = visible.slice((current - 1) * PER_PAGE, current * PER_PAGE)
+  // Cards rise in when the result set changes (filters, page, map area), not on hover re-renders.
+  const shownKey = shown.map((j) => j.id).join()
+  useGSAP(
+    () => {
+      if (still() || !shownKey) return
+      gsap.from("[data-job-card]", { autoAlpha: 0, y: 10, duration: 0.35, ease: "power2.out", stagger: 0.035, clearProps: "all" })
+    },
+    { scope: listRef, dependencies: [shownKey] },
+  )
+  const goTo = (n: number) => {
+    setPage(n)
+    listRef.current?.scrollTo({ top: 0, behavior: "smooth" })
+  }
   const anyFilter = q || type !== "all" || foreignOk || startNow || bounds
 
   const clear = () => {
-    setQ("")
-    setType("all")
-    setForeignOk(false)
-    setStartNow(false)
-    setBounds(null)
+    setBoundsState(null)
+    // Keep district and view: "clear" means the filters.
+    setParams((p) => new URLSearchParams([...p].filter(([k]) => k === "d" || k === "view")), { replace: true })
   }
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem-4rem)] flex-col md:h-[calc(100dvh-3.5rem)]">
+    <div className="flex h-[calc(100dvh-3.5rem)] flex-col">
       {/* Filter bar */}
       <div className="border-b bg-background">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 px-4 py-3 lg:px-6">
@@ -69,15 +154,14 @@ export function SearchPage() {
           </div>
           {/* One scrollable row on mobile, wraps inline from sm up. */}
           <div className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:contents">
-          <Select defaultValue="chiang-saen">
-            <SelectTrigger className="h-10! w-40 shrink-0" aria-label={t("district")}>
+          <Select value={district} onValueChange={(v) => pickDistrict(v as DistrictId)}>
+            <SelectTrigger className="h-10! w-44 shrink-0" aria-label={t("district")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {districts.map((d) => (
-                <SelectItem key={d.id} value={d.id} disabled={!d.open}>
-                  อ.{d.th}
-                  {!d.open && <span className="text-xs text-muted-foreground"> เร็วๆ นี้</span>}
+                <SelectItem key={d.id} value={d.id}>
+                  {d.name[lang]}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -95,21 +179,40 @@ export function SearchPage() {
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
-          <Chip on={foreignOk} onClick={() => setForeignOk((x) => !x)} icon={ShieldCheck}>
+          <Chip on={foreignOk} onClick={() => setForeignOk(!foreignOk)} icon={ShieldCheck}>
             {t("foreignOk")}
           </Chip>
-          <Chip on={startNow} onClick={() => setStartNow((x) => !x)} icon={Zap}>
+          <Chip on={startNow} onClick={() => setStartNow(!startNow)} icon={Zap}>
             {t("startNow")}
           </Chip>
           </div>
+          {/* Desktop view switch; mobile has the floating button. */}
+          <ToggleGroup
+            type="single"
+            value={view}
+            onValueChange={(v) => v && setView(v as "list" | "map")}
+            variant="outline"
+            className="ml-auto hidden h-10 md:flex"
+            aria-label={t("view")}
+          >
+            <ToggleGroupItem value="map" className="h-10 gap-1.5 px-3 text-sm">
+              <MapIcon className="size-4" />
+              {t("map")}
+            </ToggleGroupItem>
+            <ToggleGroupItem value="list" className="h-10 gap-1.5 px-3 text-sm">
+              <List className="size-4" />
+              {t("list")}
+            </ToggleGroupItem>
+          </ToggleGroup>
         </div>
       </div>
 
       {/* List + map */}
-      <div className="relative mx-auto grid min-h-0 w-full max-w-[1600px] flex-1 md:grid-cols-[minmax(360px,440px)_1fr]">
+      <div className={cn("relative mx-auto grid min-h-0 w-full max-w-[1600px] flex-1", view === "map" && "md:grid-cols-[minmax(360px,440px)_1fr]")}>
         <section
+          ref={listRef}
           aria-label={t("list")}
-          className={cn("min-h-0 overflow-y-auto px-4 py-4 lg:px-6", mobileView === "map" && "hidden md:block")}
+          className={cn("min-h-0 overflow-y-auto px-4 py-4 lg:px-6", view === "map" ? "hidden md:block" : "flex flex-col")}
         >
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <h1 className="text-sm text-muted-foreground">
@@ -121,7 +224,16 @@ export function SearchPage() {
               </Button>
             )}
           </div>
-          {visible.length === 0 ? (
+          {loading ? null : liveJobs.length === 0 ? (
+            <div className="grid place-items-center rounded-xl border border-dashed px-6 py-14 text-center">
+              <SearchX className="size-8 text-muted-foreground" />
+              <p className="mt-3 font-medium">{t("noJobs")}</p>
+              <p className="mt-1 max-w-[34ch] text-sm text-muted-foreground">{t("noJobsHint")}</p>
+              <Button asChild variant="outline" className="mt-4">
+                <Link to="/employer/post">{t("postJob")}</Link>
+              </Button>
+            </div>
+          ) : visible.length === 0 ? (
             <div className="grid place-items-center rounded-xl border border-dashed px-6 py-14 text-center">
               <SearchX className="size-8 text-muted-foreground" />
               <p className="mt-3 font-medium">{t("noResults")}</p>
@@ -131,11 +243,17 @@ export function SearchPage() {
               </Button>
             </div>
           ) : (
-            <div className="grid gap-3">
-              {visible.map((j) => (
+            <div className={cn("grid gap-3", view === "list" && "md:grid-cols-2 xl:grid-cols-3")}>
+              {shown.map((j) => (
                 <JobCard
                   key={j.id}
                   job={j}
+                  open={j.code === openJob}
+                  onOpen={(code, e) => {
+                    if (!opensInPanel(e)) return
+                    e.preventDefault()
+                    setOpenJob(code)
+                  }}
                   active={j.id === activeId}
                   saved={saved.has(j.id)}
                   onHover={setActiveId}
@@ -144,8 +262,15 @@ export function SearchPage() {
               ))}
             </div>
           )}
+          {pages > 1 && <Pager page={current} pages={pages} total={visible.length} onPage={goTo} />}
           {lang !== "th" && (
             <p className="mt-4 text-center text-xs text-muted-foreground">{t("autoTranslated")}</p>
+          )}
+          {/* List view scrolls like a normal page, so it ends with the site footer (map view slides it up from the bottom: MapFooter). */}
+          {view === "list" && (
+            <div className="mt-auto pt-10">
+              <SiteFooter className="-mx-4 lg:-mx-6" />
+            </div>
           )}
         </section>
 
@@ -154,20 +279,25 @@ export function SearchPage() {
           activeId={activeId}
           onHover={setActiveId}
           onSearchArea={setBounds}
-          className={cn("min-h-0 border-l", mobileView === "list" && "hidden md:block")}
-        />
+          district={district}
+          onOpen={setOpenJob}
+          className={cn("min-h-0 border-l", view === "list" && "hidden")}
+        >
+          <MapFooter />
+        </JobMap>
 
         {/* Mobile list/map toggle, floating like Airbnb / Agoda */}
         <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center md:hidden">
           <Button
             className="pointer-events-auto h-11 rounded-full px-5 shadow-lg"
-            onClick={() => setMobileView((v) => (v === "list" ? "map" : "list"))}
+            onClick={() => setView(view === "list" ? "map" : "list")}
           >
-            {mobileView === "list" ? <MapIcon className="size-4" /> : <List className="size-4" />}
-            {mobileView === "list" ? t("map") : t("list")}
+            {view === "list" ? <MapIcon className="size-4" /> : <List className="size-4" />}
+            {view === "list" ? t("map") : t("list")}
           </Button>
         </div>
       </div>
+      {openJob && <JobPanel code={openJob} codes={shown.map((j) => j.code)} onOpen={setOpenJob} onClose={() => setOpenJob(null)} />}
     </div>
   )
 }
@@ -196,5 +326,44 @@ function Chip({
       <Icon className="size-4" />
       {children}
     </button>
+  )
+}
+
+// 10 per page: prev / numbers (gaps as "…" past 7 pages) / next.
+function Pager({ page, pages, total, onPage }: { page: number; pages: number; total: number; onPage: (n: number) => void }) {
+  const nums =
+    pages <= 7
+      ? Array.from({ length: pages }, (_, i) => i + 1)
+      : [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b)
+  const { t } = usePrefs()
+  const from = (page - 1) * PER_PAGE + 1
+  return (
+    <nav aria-label="pages" className="mt-5 grid justify-items-center gap-2">
+      <div className="flex items-center gap-1">
+        <Button variant="outline" size="icon" className="size-9" disabled={page === 1} onClick={() => onPage(page - 1)} aria-label={t("prev")}>
+          <ChevronLeft className="size-4" />
+        </Button>
+        {nums.map((n, i) => (
+          <span key={n} className="flex items-center gap-1">
+            {i > 0 && n - nums[i - 1] > 1 && <span className="px-1 text-muted-foreground">…</span>}
+            <Button
+              variant={n === page ? "default" : "ghost"}
+              size="icon"
+              className="size-9 tabular"
+              aria-current={n === page ? "page" : undefined}
+              onClick={() => onPage(n)}
+            >
+              {n}
+            </Button>
+          </span>
+        ))}
+        <Button variant="outline" size="icon" className="size-9" disabled={page === pages} onClick={() => onPage(page + 1)} aria-label={t("next")}>
+          <ChevronRight className="size-4" />
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground tabular">
+        {from}–{Math.min(page * PER_PAGE, total)} / {total}
+      </p>
+    </nav>
   )
 }

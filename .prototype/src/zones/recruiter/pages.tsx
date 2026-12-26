@@ -1,416 +1,442 @@
-import { Camera, ClipboardPaste, Eye, FileText, Lock, MessageSquare, PenLine, Phone, Sparkles, Star, UsersRound } from "lucide-react"
-import { useState } from "react"
+import { Inbox, Camera, CircleCheck, ClipboardPaste, PenLine, Phone, Plus, Sparkles, Upload } from "lucide-react"
+import { toast } from "@/lib/toast"
+import { ArtPicker } from "@/components/job-art"
+import { ProfilePhoto } from "@/components/profile-photo"
+import { SelectField } from "@/components/select-field"
+import { AccountSecurity } from "@/components/account-security"
+import { LocationFields, useBusiness, type Business } from "@/components/business-fields"
+import { DocIcon, type DocId } from "@/components/doc-badge"
+import { useEffect, useState } from "react"
 import { Link } from "react-router"
 
+import { ShareMenu } from "@/components/share-menu"
 import { JobTypeBadge, unitKey } from "@/components/job-card"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Map, MapControls, MapMarker, MarkerContent } from "@/components/ui/map"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
+import { useAuth } from "@/lib/auth"
+import { trLangs, useListings } from "@/lib/listings"
+import { L } from "@/lib/locale"
 import { usePrefs } from "@/lib/prefs"
-import { useStore } from "@/lib/store"
+import { supabase } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
-import { CHIANG_SAEN, jobs, wageLabel } from "@/mock/jobs"
-import { candidates, type Stage } from "@/mock/people"
+import { wageLabel, type DistrictId } from "@/mock/jobs"
 import { Empty } from "@/zones/candidate/pages"
-
-// ponytail: "my jobs" = a fixed slice of mock jobs, real ownership comes with the backend.
-const myJobs = [...jobs.slice(0, 6), ...jobs.slice(34, 38)]
+import { useNewApplicants } from "@/zones/recruiter/shell"
 
 const Wrap = ({ children, className }: { children: React.ReactNode; className?: string }) => (
   <div className={cn("mx-auto w-full max-w-6xl p-4 lg:p-6", className)}>{children}</div>
 )
 
-const statusLabel = { live: "เปิดรับ", paused: "พัก", draft: "ร่าง", expired: "หมดอายุ" } as const
-const statusTone = {
+export const statusLabel: Record<string, string> = {
+  new: L("รอตรวจ", "In review"),
+  checked: L("ตรวจแล้ว", "Checked"),
+  live: L("เปิดรับ", "Open"),
+  rejected: L("ต้องแก้ไข", "Needs changes"),
+  closed: L("ปิดแล้ว", "Closed"),
+}
+export const statusTone: Record<string, string> = {
+  new: "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200",
+  checked: "bg-brand-soft text-brand-strong",
   live: "bg-emerald-100 text-emerald-900 dark:bg-emerald-400/15 dark:text-emerald-200",
-  paused: "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200",
-  draft: "bg-muted text-muted-foreground",
-  expired: "bg-muted text-muted-foreground",
-} as const
+  rejected: "bg-red-100 text-red-900 dark:bg-red-400/15 dark:text-red-200",
+  closed: "bg-muted text-muted-foreground",
+}
 
-export function DashboardPage() {
-  const { lang } = usePrefs()
-  const { pipeline } = useStore()
-  const live = myJobs.filter((j) => j.status === "live")
-  const views = live.reduce((s, j) => s + j.views, 0)
-  const kpis = [
-    { label: "ประกาศที่เปิดอยู่", value: live.length },
-    { label: "คนดูประกาศ 7 วัน", value: views.toLocaleString("th-TH") },
-    { label: "ผู้สมัครใหม่", value: pipeline.filter((a) => a.stage === "new").length },
-    { label: "ใบสมัครทั้งหมด", value: pipeline.length },
-  ]
-  return (
-    <Wrap>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-muted-foreground">สวัสดี ครัวริมโขง</p>
-          <h2 className="text-xl font-semibold">ภาพรวมสัปดาห์นี้</h2>
-        </div>
-        <Button asChild>
-          <Link to="/r/post">ลงประกาศใหม่</Link>
-        </Button>
-      </div>
+export function StatusBadge({ status }: { status: string }) {
+  return <span className={cn("rounded-md px-2 py-1 text-xs font-medium", statusTone[status])}>{statusLabel[status] ?? status}</span>
+}
 
-      <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border lg:grid-cols-4">
-        {kpis.map((k) => (
-          <div key={k.label} className="bg-card p-4">
-            <dt className="text-xs text-muted-foreground">{k.label}</dt>
-            <dd className="mt-1 text-2xl font-semibold tabular">{k.value}</dd>
-          </div>
-        ))}
-      </dl>
+type Request = { id: number; created_at: string; kind: "paste" | "photo"; text: string | null; status: string; note: string | null }
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <section>
-          <h3 className="text-sm font-semibold">ประกาศที่คนดูมากสุด</h3>
-          <ul className="mt-3 divide-y rounded-xl border">
-            {[...live].sort((a, b) => b.views - a.views).slice(0, 5).map((j) => (
-              <li key={j.id} className="grid grid-cols-[1fr_auto] items-center gap-3 p-3">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{j.title[lang]}</p>
-                  <div className="mt-1.5 h-1.5 rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-primary" style={{ width: `${(j.views / 460) * 100}%` }} />
-                  </div>
-                </div>
-                <div className="text-right text-xs text-muted-foreground tabular">
-                  <span className="inline-flex items-center gap-1"><Eye className="size-3" />{j.views}</span>
-                  <br />
-                  <span className="inline-flex items-center gap-1"><UsersRound className="size-3" />{j.applicants}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section>
-          <div className="flex items-baseline justify-between">
-            <h3 className="text-sm font-semibold">ผู้สมัครล่าสุด</h3>
-            <Link to="/r/applicants" className="text-xs text-primary hover:underline">ดูทั้งหมด</Link>
-          </div>
-          <ul className="mt-3 divide-y rounded-xl border">
-            {pipeline.slice(0, 5).map((a) => {
-              const c = candidates.find((x) => x.id === a.candidateId)!
-              const j = jobs.find((x) => x.id === a.jobId)!
-              return (
-                <li key={a.id} className="flex items-center gap-3 p-3">
-                  <Avatar className="size-8"><AvatarFallback className="text-xs">{c.initials}</AvatarFallback></Avatar>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{c.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{j.title[lang]}</p>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      </div>
-    </Wrap>
-  )
+// AI requests not yet turned into a listing (done ones show up as the listing itself).
+function useMyRequests(owner: string) {
+  const [requests, setRequests] = useState<Request[]>([])
+  useEffect(() => {
+    supabase!
+      .from("listing_requests")
+      .select("id,created_at,kind,text,status,note")
+      .eq("owner", owner)
+      .neq("status", "done")
+      .order("created_at", { ascending: false })
+      .then(({ data }) => setRequests((data ?? []) as Request[]))
+  }, [owner])
+  return requests
 }
 
 export function JobsPage() {
-  const { lang, t } = usePrefs()
+  const { t } = usePrefs()
+  const { session } = useAuth()
+  const [reload, setReload] = useState(0)
+  const { jobs, loading, error } = useListings({ mine: session!.user.id }, reload)
+  const requests = useMyRequests(session!.user.id)
+  const fresh = useNewApplicants()
+
+  const close = async (id: string) => {
+    if (!confirm(L("ปิดประกาศนี้? คนหางานจะไม่เห็นอีก", "Close this listing? Job seekers will no longer see it."))) return
+    const { error } = await supabase!.rpc("close_listing", { listing_id: Number(id) })
+    if (error) toast.error(L("ปิดประกาศไม่สำเร็จ", "Could not close the listing"), { description: error.message })
+    else toast.success(L("ปิดรับสมัครแล้ว", "Listing closed"))
+    setReload((n) => n + 1)
+  }
+
+  if (loading) return null
   return (
     <Wrap>
-      <div className="overflow-x-auto rounded-xl border">
-        <table className="w-full min-w-[640px] text-sm">
-          <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-            <tr>
-              <th className="p-3 font-medium">ตำแหน่ง</th>
-              <th className="p-3 font-medium">ค่าจ้าง</th>
-              <th className="p-3 font-medium">สถานะ</th>
-              <th className="p-3 text-right font-medium">คนดู</th>
-              <th className="p-3 text-right font-medium">ผู้สมัคร</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {myJobs.map((j) => (
-              <tr key={j.id} className="hover:bg-muted/30">
-                <td className="p-3">
-                  <p className="font-medium">{j.title[lang]}</p>
-                  <div className="mt-1"><JobTypeBadge type={j.type} /></div>
-                </td>
-                <td className="p-3 tabular">
-                  {wageLabel(j)}
-                  <span className="text-muted-foreground">{t(unitKey[j.unit])}</span>
-                </td>
-                <td className="p-3">
-                  <span className={cn("rounded-md px-2 py-1 text-xs font-medium", statusTone[j.status])}>{statusLabel[j.status]}</span>
-                </td>
-                <td className="p-3 text-right tabular">{j.views}</td>
-                <td className="p-3 text-right tabular">{j.applicants}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">{L("ประกาศใหม่ต้องผ่านการตรวจของทีมงานก่อนขึ้นเว็บ", "New listings are checked by the team before they go online")}</p>
+        <Button asChild size="sm">
+          <Link to="/employer/post"><Plus className="size-4" />{L("ลงประกาศ", "Post a job")}</Link>
+        </Button>
       </div>
+      {error && <p className="mb-4 text-sm text-destructive">{error}</p>}
+      {fresh > 0 && (
+        <Link to="/employer/applicants" className="mb-4 flex items-center gap-3 rounded-xl border border-primary bg-brand-soft/50 p-4 transition-colors hover:bg-brand-soft">
+          <Inbox className="size-5 shrink-0 text-primary" />
+          <span className="grow font-medium">{L(`มีผู้สมัครใหม่ ${fresh} คน ส่งเรซูเม่มาแล้ว`, `${fresh} new applicant${fresh > 1 ? "s" : ""} sent a résumé`)}</span>
+          <span className="text-sm text-primary">{L("ดูผู้สมัคร", "See applicants")}</span>
+        </Link>
+      )}
+      {requests.length > 0 && (
+        <ul className="mb-4 divide-y rounded-xl border">
+          {requests.map((r) => (
+            <li key={r.id} className="flex items-start gap-3 p-3 text-sm">
+              {r.kind === "photo" ? <Camera className="mt-0.5 size-4 shrink-0 text-primary" /> : <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />}
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">{r.kind === "photo" ? L("รูปใบประกาศรับสมัคร", "Job notice photo") : L("ข้อความที่วาง", "Pasted text")}</p>
+                {r.text && <p className="truncate text-muted-foreground">{r.text}</p>}
+                {r.status === "rejected" && r.note && <p className="mt-1 text-destructive">{L("ทีมงาน", "Team")}: {r.note}</p>}
+              </div>
+              <span className={cn("shrink-0 rounded-md px-2 py-1 text-xs font-medium", r.status === "rejected" ? statusTone.rejected : statusTone.new)}>
+                {r.status === "rejected" ? statusLabel.rejected : L("รอทีมงานแยกข้อมูล", "Waiting for the team")}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {jobs.length === 0 && requests.length === 0 ? (
+        <Empty icon={Plus} title={L("ยังไม่มีประกาศ", "No listings yet")} hint={L("ลงประกาศแรกได้ฟรี ใช้เวลาราว 2 นาที", "Your first listing is free and takes about 2 minutes")} action={<Button asChild><Link to="/employer/post">{L("ลงประกาศ", "Post a job")}</Link></Button>} />
+      ) : jobs.length > 0 && (
+        <div className="overflow-x-auto rounded-xl border">
+          <table className="w-full min-w-[560px] text-sm">
+            <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+              <tr>
+                <th className="p-3 font-medium">{L("ตำแหน่ง", "Position")}</th>
+                <th className="p-3 font-medium">{L("ค่าจ้าง", "Wage")}</th>
+                <th className="p-3 font-medium">{L("สถานะ", "Status")}</th>
+                <th className="p-3" />
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {jobs.map((j) => (
+                <tr key={j.id} className="hover:bg-muted/30">
+                  <td className="p-3">
+                    <p className="font-medium">{j.title.th}</p>
+                    <div className="mt-1"><JobTypeBadge type={j.type} /></div>
+                  </td>
+                  <td className="p-3 tabular">
+                    {wageLabel(j)}
+                    <span className="text-muted-foreground">{t(unitKey[j.unit])}</span>
+                  </td>
+                  <td className="p-3"><StatusBadge status={j.rawStatus!} /></td>
+                  <td className="flex justify-end gap-2 p-3">
+                    {j.rawStatus === "live" && <ShareMenu job={j} />}
+                    {j.rawStatus !== "closed" && j.rawStatus !== "rejected" && (
+                      <Button size="sm" variant="outline" onClick={() => close(j.id)}>{L("ปิดรับ", "Close")}</Button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </Wrap>
   )
 }
 
+const docOptions = [
+  { id: "thaiId", label: L("บัตรประชาชนไทย", "Thai ID card") },
+  { id: "mou", label: L("MOU / พาสปอร์ต", "MOU / passport") },
+  { id: "pinkCard", label: L("บัตรชมพู", "Pink card") },
+]
+const consentText = L(
+  "ยินยอมให้หางานเวียงแสดงชื่อร้านและรายละเอียดงานบนเว็บ ชื่อผู้ติดต่อและเบอร์โทรไม่แสดงบนเว็บ ทีมงานใช้ติดต่อคุณเรื่องประกาศนี้เท่านั้น",
+  "I agree that HaNganWiang shows the business name and job details on the site. The contact name and phone are not shown; the team uses them only to reach you about this listing",
+)
+
+// Form -> listings insert payload. Same checks as the public form (web/) and the table constraints.
+export function formToListing(f: FormData) {
+  const s = (k: string) => String(f.get(k) ?? "").trim()
+  return {
+    consent: f.get("consent") === "yes",
+    lang: "th",
+    employer: s("employer"),
+    district: s("district") || "chiang-saen",
+    subdistrict: s("subdistrict"),
+    job_title: s("jobTitle"),
+    job_type: s("jobType"),
+    wage: s("wage"),
+    wage_unit: s("wageUnit"),
+    headcount: s("headcount") ? Number(s("headcount")) : null,
+    hours: s("hours") || null,
+    docs: f.getAll("docs").map(String),
+    detail: s("detail"),
+    contact_name: s("contactName") || null,
+    phone: s("phone"),
+    artwork: s("artwork") || null,
+    qualifications: s("qualifications") || null,
+    benefits: s("benefits") || null,
+    langs: f.getAll("langs").map(String),
+    lat: s("lat") ? Number(s("lat")) : null,
+    lng: s("lng") ? Number(s("lng")) : null,
+  }
+}
+
+// Which languages the team translates the listing into (listings.langs / listing_requests.langs).
+// Thai-only jobs need none; a job for Burmese workers who speak English = พม่า + อังกฤษ.
+export function LangsField({ defaultValue = ["lo", "my", "en"] }: { defaultValue?: string[] }) {
+  return (
+    <fieldset className="grid gap-2 sm:col-span-2">
+      <legend className="mb-2 text-sm font-medium">{L("แปลประกาศเป็นภาษา", "Translate the listing into")}</legend>
+      <div className="flex flex-wrap gap-4">
+        {trLangs.map((l) => (
+          <label key={l.id} className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="langs" value={l.id} defaultChecked={defaultValue.includes(l.id)} className="size-4 accent-primary" />
+            {L(l.label, l.en)}
+          </label>
+        ))}
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {L(
+          "ภาษาไทยมีอยู่แล้ว · เลือกภาษาของคนที่คุณอยากรับ เช่น รับเฉพาะคนไทย = ไม่ต้องเลือก · รับแรงงานพม่าที่พูดอังกฤษได้ = พม่า + อังกฤษ",
+          "Thai is always included · pick the languages of the people you want to hire, e.g. Thai staff only = none · Burmese workers who speak English = Burmese + English",
+        )}
+      </p>
+    </fieldset>
+  )
+}
+
+// Picture on the job card. Unset = picked from the job title. Nothing fits: ask the team for a new one.
+function ArtField() {
+  const [art, setArt] = useState<string | null>(null)
+  return (
+    <fieldset className="grid gap-2 sm:col-span-2">
+      <legend className="mb-2 text-sm font-medium">{L("ภาพประกอบ", "Picture")}</legend>
+      <ArtPicker name="artwork" value={art} onChange={setArt} autoLabel={L("อัตโนมัติ", "Auto")} />
+      <p className="text-xs text-muted-foreground">
+        {L("อัตโนมัติ = เลือกจากชื่อตำแหน่ง · ไม่มีภาพที่ตรงกับงาน?", "Auto = picked from the job title · nothing fits?")}{" "}
+        <Link to="/employer/contact?topic=artwork" className="text-primary underline-offset-4 hover:underline">{L("ขอให้ทีมงานวาดภาพใหม่", "Ask the team for a new picture")}</Link>
+      </p>
+    </fieldset>
+  )
+}
+
+// The listing inputs, shared by the recruiter's own form and the admin "AI request" form.
+// defaults = the employer's saved business ("My account"), editable here per listing (e.g. another branch).
+export function ListingFields({ consent = true, langs, defaults }: { consent?: boolean; langs?: string[]; defaults?: Business | null }) {
+  return (
+    <>
+      <F label={L("ชื่อร้าน / กิจการ", "Business name")} id="employer" wide><Input id="employer" name="employer" required maxLength={120} defaultValue={defaults?.name} placeholder={L("เช่น ร้านอาหารริมโขง", "e.g. Riverside Restaurant")} className="h-10" /></F>
+      <LocationFields defaults={defaults} />
+      <F label={L("ตำแหน่ง", "Position")} id="jobTitle" wide><Input id="jobTitle" name="jobTitle" required maxLength={120} placeholder={L("เช่น พนักงานเสิร์ฟ", "e.g. Waiter")} className="h-10" /></F>
+      <F label={L("ประเภทงาน", "Job type")} id="jobType">
+        <SelectField id="jobType" name="jobType" defaultValue="daily" options={[{ value: "daily", label: L("รายวัน", "Daily") }, { value: "parttime", label: L("พาร์ทไทม์", "Part-time") }, { value: "fulltime", label: L("ประจำ", "Full-time") }]} />
+      </F>
+      <F label={L("จำนวนที่รับ", "People needed")} id="headcount"><Input id="headcount" name="headcount" type="number" min={1} max={999} placeholder={L("เช่น 2", "e.g. 2")} className="h-10" /></F>
+      <F label={L("ค่าจ้าง (บาท)", "Wage (baht)")} id="wage"><Input id="wage" name="wage" required maxLength={40} placeholder={L("เช่น 400 หรือ 11000-12500", "e.g. 400 or 11000-12500")} className="h-10" /></F>
+      <F label={L("ต่อ", "Per")} id="wageUnit">
+        <SelectField id="wageUnit" name="wageUnit" defaultValue="day" options={[{ value: "day", label: L("วัน", "Day") }, { value: "month", label: L("เดือน", "Month") }, { value: "hour", label: L("ชั่วโมง", "Hour") }]} />
+      </F>
+      <F label={L("เวลาทำงาน", "Working hours")} id="hours" wide><Input id="hours" name="hours" maxLength={120} placeholder={L("เช่น 08:00-17:00 หยุดวันอาทิตย์", "e.g. 08:00-17:00, Sundays off")} className="h-10" /></F>
+      <fieldset className="grid gap-2 sm:col-span-2">
+        <legend className="mb-2 text-sm font-medium">{L("เอกสารที่รับ", "Work documents accepted")}</legend>
+        <div className="flex flex-wrap gap-4">
+          {docOptions.map((d) => (
+            <label key={d.id} className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="docs" value={d.id} className="size-4 accent-primary" />
+              <DocIcon id={d.id as DocId} />
+              {d.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <F label={L("รายละเอียดงาน", "Job details")} id="detail" wide><Textarea id="detail" name="detail" required maxLength={2000} rows={4} placeholder={L("ทำอะไรบ้าง เช่น รับออร์เดอร์ เสิร์ฟอาหาร ล้างจาน", "What the work is, e.g. take orders, serve food, wash dishes")} /></F>
+      <F label={L("คุณสมบัติ (ถ้ามี)", "Requirements (optional)")} id="qualifications" wide><Textarea id="qualifications" name="qualifications" maxLength={1000} rows={3} placeholder={L("เช่น อายุ 18 ปีขึ้นไป · ยกของหนักได้ · พูดลาว/พม่าได้ · เพศ (เฉพาะเมื่อจำเป็นต่องาน)", "e.g. 18 or older · can lift heavy things · speaks Lao/Burmese · gender (only if the job needs it)")} /></F>
+      <F label={L("สวัสดิการ (ถ้ามี)", "Benefits (optional)")} id="benefits" wide><Textarea id="benefits" name="benefits" maxLength={1000} rows={3} placeholder={L("เช่น มีอาหารกลางวัน · ที่พัก · เบี้ยขยัน · โอที", "e.g. lunch · housing · attendance bonus · overtime")} /></F>
+      <LangsField defaultValue={langs} />
+      <ArtField />
+      <F label={L("ชื่อผู้ติดต่อ", "Contact name")} id="contactName"><Input id="contactName" name="contactName" maxLength={80} autoComplete="name" placeholder={L("เช่น พี่นก", "e.g. Nok")} className="h-10" /></F>
+      <F label={L("เบอร์โทร", "Phone")} id="phone">
+        <Input id="phone" name="phone" type="tel" required pattern="\+?[0-9][0-9 \-]{7,14}" autoComplete="tel" placeholder={L("เช่น 081 234 5678", "e.g. 081 234 5678")} className="h-10" />
+      </F>
+      {consent ? <Consent /> : <input type="hidden" name="consent" value="yes" />}
+    </>
+  )
+}
+
+function Consent() {
+  return (
+    <label className="flex items-start gap-2 text-sm sm:col-span-2">
+      <input type="checkbox" name="consent" value="yes" required className="mt-0.5 size-4 accent-primary" />
+      <span>
+        {consentText} ·{" "}
+        <Link to="/privacy" target="_blank" className="text-primary underline-offset-4 hover:underline">
+          {L("นโยบายความเป็นส่วนตัว", "Privacy policy")}
+        </Link>
+      </span>
+    </label>
+  )
+}
+
+const noFee = (
+  <p className="flex items-center gap-1.5 text-xs text-muted-foreground sm:col-span-2">
+    <Phone className="size-3.5" />{L("ห้ามเรียกเก็บเงินจากผู้สมัคร ประกาศที่ขอค่าสมัครจะถูกลบ", "Never charge applicants. Listings that ask for a fee are removed")}
+  </p>
+)
+
 export function PostJobPage() {
-  const [pasted, setPasted] = useState("")
-  const [parsed, setParsed] = useState(false)
+  const { session } = useAuth()
+  const { business, loading } = useBusiness()
+  const [done, setDone] = useState<null | "form" | "request">(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+  const [photo, setPhoto] = useState<File | null>(null)
+
+  const run = async (fn: () => Promise<{ error: { message: string } | null }>, kind: "form" | "request") => {
+    setBusy(true)
+    setError("")
+    const { error } = await fn()
+    setBusy(false)
+    if (error) setError(L("ส่งไม่สำเร็จ ตรวจข้อมูลแล้วลองใหม่", "Could not send. Check the details and try again") + " (" + error.message + ")")
+    else {
+      setDone(kind)
+      toast.success(kind === "form" ? L("ส่งประกาศแล้ว รอทีมงานตรวจ", "Listing sent for review") : L("ส่งให้ทีมงานแล้ว", "Sent to the team"))
+    }
+  }
+
+  const submitForm = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const row = formToListing(new FormData(e.currentTarget))
+    run(async () => await supabase!.from("listings").insert(row), "form")
+  }
+  // AI help is a request to the team, not an instant result (ADR-012).
+  const submitPaste = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    const text = String(f.get("text") ?? "").trim()
+    run(async () => await supabase!.from("listing_requests").insert({ kind: "paste", text, consent: true, langs: f.getAll("langs").map(String) }), "request")
+  }
+  const submitPhoto = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (!photo) return
+    const langs = new FormData(e.currentTarget).getAll("langs").map(String)
+    run(async () => {
+      const path = `${session!.user.id}/${crypto.randomUUID()}.${photo.name.split(".").pop()?.toLowerCase() || "jpg"}`
+      const up = await supabase!.storage.from("listing-photos").upload(path, photo, { contentType: photo.type })
+      if (up.error) return { error: up.error }
+      return await supabase!.from("listing_requests").insert({ kind: "photo", photo_path: path, consent: true, langs })
+    }, "request")
+  }
+
+  if (done)
+    return (
+      <Wrap className="max-w-3xl">
+        <div className="rounded-xl border bg-brand-soft p-5 text-brand-strong">
+          <p className="flex items-center gap-2 font-medium"><CircleCheck className="size-5" />{L("ส่งแล้ว", "Sent")}</p>
+          <p className="mt-1 text-sm">
+            {done === "form"
+              ? L("ทีมงานจะตรวจและแปลเป็นภาษาที่คุณเลือก แล้วประกาศจะขึ้นเว็บ", "The team will check it, translate it into the languages you picked, and put it online")
+              : L("ทีมงานจะแยกข้อมูลเป็นประกาศให้ ตรวจ แปล แล้วขึ้นเว็บ ดูสถานะได้ที่ \"ประกาศของฉัน\"", "The team will turn it into a listing, check and translate it, then put it online. See the status in \"My listings\"")}
+          </p>
+          <div className="mt-4 flex gap-2">
+            <Button asChild variant="outline"><Link to="/employer">{L("ดูประกาศของฉัน", "See my listings")}</Link></Button>
+            <Button variant="ghost" onClick={() => (setDone(null), setPhoto(null))}>{L("ลงอีกประกาศ", "Post another")}</Button>
+          </div>
+        </div>
+      </Wrap>
+    )
+
   return (
     <Wrap className="max-w-3xl">
-      <h2 className="text-xl font-semibold">ลงประกาศงาน</h2>
-      <p className="mt-1 text-sm text-muted-foreground">ช่วงทดลอง: ลงประกาศฟรีไม่จำกัด · เราแปลเป็นภาษาลาวและพม่าให้</p>
-      <Tabs defaultValue="form" className="mt-5">
+      <h2 className="text-xl font-semibold">{L("ลงประกาศงาน", "New job listing")}</h2>
+      {!loading && !business && (
+        <p className="mt-3 rounded-xl border bg-brand-soft px-4 py-3 text-sm text-brand-strong">
+          {L("บันทึกชื่อร้านและที่ตั้งไว้ที่", "Save your business name and location in")}{" "}
+          <Link to="/employer/profile" className="font-medium underline underline-offset-4">{L("บัญชีของฉัน", "My account")}</Link>{" "}
+          {L("แล้วประกาศต่อไปจะกรอกให้อัตโนมัติ", "and they fill in by themselves on your next listings")}
+        </p>
+      )}
+      <p className="mt-1 text-sm text-muted-foreground">{L("ช่วงทดลอง: ลงประกาศฟรี · เราแปลเป็นภาษาลาว พม่า หรืออังกฤษให้ตามที่คุณเลือก", "Trial period: posting is free · we translate into Lao, Burmese or English, as you choose")}</p>
+      <Tabs defaultValue="form" className="mt-5" onValueChange={() => setError("")}>
         <TabsList>
-          <TabsTrigger value="form"><PenLine className="size-4" />กรอกเอง</TabsTrigger>
-          <TabsTrigger value="paste"><ClipboardPaste className="size-4" />วางข้อความ</TabsTrigger>
-          <TabsTrigger value="photo"><Camera className="size-4" />ถ่ายรูปป้าย</TabsTrigger>
+          <TabsTrigger value="form"><PenLine className="size-4" />{L("กรอกเอง", "Fill in")}</TabsTrigger>
+          <TabsTrigger value="paste"><ClipboardPaste className="size-4" />{L("วางข้อความ", "Paste text")}</TabsTrigger>
+          <TabsTrigger value="photo"><Upload className="size-4" />{L("อัปโหลดใบประกาศ", "Upload a notice")}</TabsTrigger>
         </TabsList>
-        <TabsContent value="form" className="mt-4"><JobForm /></TabsContent>
-        <TabsContent value="paste" className="mt-4 grid gap-3">
-          <Label htmlFor="paste">วางข้อความประกาศเดิม (เช่น ที่เคยโพสต์ในกลุ่ม) AI จะแยกช่องให้</Label>
-          <Textarea id="paste" rows={5} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="รับสมัครพนักงานเสิร์ฟ 2 อัตรา ค่าแรง 400/วัน ทำงาน 10 โมงถึง 1 ทุ่ม..." />
-          <Button className="justify-self-start" disabled={!pasted.trim()} onClick={() => setParsed(true)}>
-            <Sparkles className="size-4" />แยกข้อมูลด้วย AI
-          </Button>
-          {parsed && <JobForm prefill />}
+        <TabsContent value="form" className="mt-4">
+          <form className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2" onSubmit={submitForm}>
+            {!loading && <ListingFields defaults={business} />}
+            {noFee}
+            {error && <p className="text-sm text-destructive sm:col-span-2">{error}</p>}
+            <Button type="submit" className="h-10 sm:justify-self-start" disabled={busy}>{L("ส่งประกาศ", "Submit listing")}</Button>
+          </form>
+        </TabsContent>
+        <TabsContent value="paste" className="mt-4">
+          <form className="grid gap-3 rounded-xl border p-4" onSubmit={submitPaste}>
+            <Label htmlFor="text">{L("วางข้อความประกาศเดิม (เช่น ที่เคยโพสต์ในกลุ่ม) ทีมงานจะใช้ AI แยกเป็นช่องและตรวจให้", "Paste your old job post (e.g. from a Facebook group). The team uses AI to sort it into fields and checks it")}</Label>
+            <Textarea id="text" name="text" required maxLength={4000} rows={6} placeholder={L("รับสมัครพนักงานเสิร์ฟ 2 อัตรา ค่าแรง 400/วัน ทำงาน 10 โมงถึง 1 ทุ่ม โทร 08x-xxx-xxxx", "Hiring 2 waiters, 400 baht/day, 10am to 7pm, call 08x-xxx-xxxx")} />
+            <p className="text-xs text-muted-foreground">{L("ใส่ชื่อร้าน ตำบล ค่าจ้าง และเบอร์โทรในข้อความด้วย", "Include the business name, sub-district, wage and phone number")}</p>
+            <LangsField />
+            <Consent />
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <Button type="submit" className="h-10 justify-self-start" disabled={busy}>
+              <Sparkles className="size-4" />{L("แยกข้อมูลด้วย AI", "Sort it with AI")}
+            </Button>
+          </form>
         </TabsContent>
         <TabsContent value="photo" className="mt-4">
-          <label className="grid cursor-pointer place-items-center rounded-xl border border-dashed px-6 py-14 text-center hover:bg-muted/40">
-            <Camera className="size-8 text-muted-foreground" />
-            <span className="mt-3 font-medium">ถ่ายหรือเลือกรูปป้ายรับสมัคร</span>
-            <span className="mt-1 text-sm text-muted-foreground">AI อ่านข้อความในรูปแล้วกรอกให้ ตรวจก่อนลงประกาศ</span>
-            <input type="file" accept="image/*" capture="environment" className="sr-only" />
-          </label>
+          <form className="grid gap-3 rounded-xl border p-4" onSubmit={submitPhoto}>
+            <label className="grid cursor-pointer place-items-center rounded-xl border border-dashed px-6 py-12 text-center hover:bg-muted/40">
+              <Camera className="size-8 text-muted-foreground" />
+              <span className="mt-3 font-medium">{photo ? photo.name : L("ถ่ายรูป หรือเลือกรูป / ไฟล์ PDF ใบประกาศรับสมัคร", "Take a photo, or choose a photo / PDF of your job notice")}</span>
+              <span className="mt-1 text-sm text-muted-foreground">{L("ทีมงานจะใช้ AI อ่านข้อความแล้วทำเป็นประกาศให้ · รูปหรือ PDF ไม่เกิน 10 MB (ไฟล์ Word ให้บันทึกเป็น PDF ก่อน)", "The team uses AI to read it and makes the listing for you · photo or PDF up to 10 MB (save Word files as PDF first)")}</span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"
+                className="sr-only"
+                onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+              />
+            </label>
+            <LangsField />
+            <Consent />
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <Button type="submit" className="h-10 justify-self-start" disabled={busy || !photo || photo.size > 10 * 1024 * 1024}>
+              <Sparkles className="size-4" />{L("อ่านใบประกาศด้วย AI", "Read it with AI")}
+            </Button>
+          </form>
         </TabsContent>
       </Tabs>
     </Wrap>
   )
 }
 
-function JobForm({ prefill }: { prefill?: boolean }) {
-  const [done, setDone] = useState(false)
-  if (done)
-    return (
-      <div className="rounded-xl border bg-brand-soft p-5 text-brand-strong">
-        <p className="font-medium">ส่งประกาศแล้ว</p>
-        <p className="mt-1 text-sm">รอตรวจอัตโนมัติไม่เกิน 10 นาที แล้วจะขึ้นบนแผนที่</p>
-      </div>
-    )
+function F({ label, id, wide, children }: { label: string; id: string; wide?: boolean; children: React.ReactNode }) {
   return (
-    <form className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2" onSubmit={(e) => (e.preventDefault(), setDone(true))}>
-      <div className="grid gap-2 sm:col-span-2">
-        <Label htmlFor="title">ตำแหน่ง</Label>
-        <Input id="title" required className="h-10" defaultValue={prefill ? "พนักงานเสิร์ฟ" : ""} />
-      </div>
-      <div className="grid gap-2">
-        <Label>ประเภท</Label>
-        <Select defaultValue="daily">
-          <SelectTrigger className="h-10! w-full"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="daily">รายวัน</SelectItem>
-            <SelectItem value="parttime">พาร์ทไทม์</SelectItem>
-            <SelectItem value="fulltime">ประจำ</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="wage">ค่าจ้าง (บาท)</Label>
-        <Input id="wage" type="number" min={0} required className="h-10" defaultValue={prefill ? 400 : undefined} />
-      </div>
-      <div className="grid gap-2 sm:col-span-2">
-        <Label htmlFor="hours">เวลาทำงาน</Label>
-        <Input id="hours" className="h-10" defaultValue={prefill ? "10:00-19:00" : ""} />
-      </div>
-      <div className="grid gap-2 sm:col-span-2">
-        <Label htmlFor="desc">รายละเอียด</Label>
-        <Textarea id="desc" rows={3} defaultValue={prefill ? "เสิร์ฟอาหาร เก็บโต๊ะ 2 อัตรา" : ""} />
-      </div>
-      <p className="text-xs text-muted-foreground sm:col-span-2">ห้ามเรียกเก็บเงินจากผู้สมัคร ประกาศที่ขอค่าสมัครจะถูกลบ</p>
-      <Button type="submit" className="h-10 sm:justify-self-start">ลงประกาศ</Button>
-    </form>
-  )
-}
-
-const stages: { id: Stage; label: string }[] = [
-  { id: "new", label: "ใหม่" },
-  { id: "shortlist", label: "สนใจ" },
-  { id: "interview", label: "นัดคุย" },
-  { id: "hired", label: "รับแล้ว" },
-  { id: "rejected", label: "ไม่ผ่าน" },
-]
-
-export function ApplicantsPage() {
-  const { lang } = usePrefs()
-  const { pipeline, moveApp } = useStore()
-  return (
-    <Wrap className="max-w-none">
-      {/* ponytail: stage moves via select, drag-and-drop when real users ask */}
-      <div className="grid auto-cols-[minmax(240px,1fr)] grid-flow-col gap-3 overflow-x-auto pb-2">
-        {stages.map((s) => {
-          const items = pipeline.filter((a) => a.stage === s.id)
-          return (
-            <section key={s.id} className="rounded-xl bg-muted/50 p-2">
-              <h3 className="flex items-center justify-between px-1.5 py-1 text-sm font-medium">
-                {s.label}
-                <span className="text-xs text-muted-foreground tabular">{items.length}</span>
-              </h3>
-              <div className="mt-1 grid gap-2">
-                {items.length === 0 && <p className="px-1.5 py-6 text-center text-xs text-muted-foreground">ว่าง</p>}
-                {items.map((a) => {
-                  const c = candidates.find((x) => x.id === a.candidateId)!
-                  const j = jobs.find((x) => x.id === a.jobId)!
-                  return (
-                    <article key={a.id} className="rounded-lg border bg-card p-3 shadow-xs">
-                      <div className="flex items-center gap-2">
-                        <Avatar className="size-7"><AvatarFallback className="text-[10px]">{c.initials}</AvatarFallback></Avatar>
-                        <p className="min-w-0 flex-1 truncate text-sm font-medium">{c.name}</p>
-                      </div>
-                      <p className="mt-2 truncate text-xs text-muted-foreground">{j.title[lang]} · {c.docs}</p>
-                      <Select value={a.stage} onValueChange={(v) => moveApp(a.id, v as Stage)}>
-                        <SelectTrigger size="sm" className="mt-2 w-full text-xs" aria-label="ย้ายขั้น"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          {stages.map((x) => <SelectItem key={x.id} value={x.id}>{x.label}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                    </article>
-                  )
-                })}
-              </div>
-            </section>
-          )
-        })}
-      </div>
-    </Wrap>
-  )
-}
-
-export function CandidatesPage() {
-  const { theme } = usePrefs()
-  const [active, setActive] = useState<string | null>(null)
-  return (
-    <div className="grid h-[calc(100dvh-3.5rem)] md:grid-cols-[minmax(340px,420px)_1fr]">
-      <div className="min-h-0 overflow-y-auto p-4">
-        <p className="mb-3 text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground tabular">{candidates.length}</span> คนเปิดโปรไฟล์ในเชียงแสน
-        </p>
-        <div className="grid gap-3">
-          {candidates.map((c) => (
-            <CandidateCard key={c.id} id={c.id} active={active === c.id} onHover={setActive} />
-          ))}
-        </div>
-      </div>
-      <div className="hidden min-h-0 border-l md:block">
-        <Map theme={theme} center={CHIANG_SAEN} zoom={11.2}>
-          <MapControls position="bottom-right" showZoom />
-          {candidates.map((c) => (
-            <MapMarker key={c.id} longitude={c.lng} latitude={c.lat} onMouseEnter={() => setActive(c.id)} onMouseLeave={() => setActive(null)}>
-              <MarkerContent>
-                {/* Approximate area only: pin snaps to subdistrict, never home address (PDPA). */}
-                <span className={cn("pin grid size-8 place-items-center rounded-full border-2 border-background bg-card text-[10px] font-semibold text-foreground shadow-md transition-transform", active === c.id && "pin-active scale-125 bg-primary text-primary-foreground")}>
-                  {c.initials}
-                </span>
-              </MarkerContent>
-            </MapMarker>
-          ))}
-        </Map>
-      </div>
+    <div className={cn("grid gap-2", wide && "sm:col-span-2")}>
+      <Label htmlFor={id}>{label}</Label>
+      {children}
     </div>
   )
 }
 
-function CandidateCard({ id, active, onHover }: { id: string; active?: boolean; onHover?: (id: string | null) => void }) {
-  const { unlocked, unlock } = useStore()
-  const c = candidates.find((x) => x.id === id)!
-  const isOpen = unlocked.has(c.id)
-  return (
-    <article
-      onMouseEnter={() => onHover?.(c.id)}
-      onMouseLeave={() => onHover?.(null)}
-      className={cn("rounded-xl border bg-card p-4 transition-colors", active && "border-primary")}
-    >
-      <div className="flex items-center gap-3">
-        <Avatar className="size-10"><AvatarFallback>{c.initials}</AvatarFallback></Avatar>
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">{c.name}</p>
-          <p className="truncate text-xs text-muted-foreground">ต.{c.subdistrict} · {c.available}</p>
-        </div>
-      </div>
-      <p className="mt-3 text-sm text-pretty">{c.summary}</p>
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {c.langs.map((l) => <Badge key={l} variant="secondary">{l}</Badge>)}
-        <Badge variant="outline">{c.docs}</Badge>
-      </div>
-      <div className="mt-3 border-t pt-3">
-        {isOpen ? (
-          <p className="flex items-center gap-2 text-sm">
-            <Phone className="size-4 text-primary" />
-            <span className="tabular">08x-xxx-{c.id.slice(1).padStart(4, "0")}</span>
-            <span className="text-xs text-muted-foreground">(ตัวอย่าง)</span>
-          </p>
-        ) : (
-          <Button size="sm" variant="outline" onClick={() => unlock(c.id)}>
-            <Lock className="size-3.5" />ดูเบอร์ · ฟรีช่วงทดลอง
-          </Button>
-        )}
-      </div>
-    </article>
-  )
-}
-
-export function ShortlistPage() {
-  const { unlocked } = useStore()
-  const ids = [...unlocked]
-  return (
-    <Wrap className="max-w-3xl">
-      {ids.length === 0 ? (
-        <Empty icon={Star} title="ยังไม่มีรายชื่อ" hint="ปลดล็อกเบอร์จากหน้าค้นหาคน แล้วรายชื่อจะมาอยู่ที่นี่" />
-      ) : (
-        <div className="grid gap-3">{ids.map((id) => <CandidateCard key={id} id={id} />)}</div>
-      )}
-    </Wrap>
-  )
-}
-
-export function InboxPage() {
-  return (
-    <Wrap className="max-w-3xl">
-      <Empty icon={MessageSquare} title="ยังไม่มีข้อความ" hint="ข้อความจากผู้สมัครจะแสดงที่นี่ ระบบแปลภาษาลาวและพม่าให้" />
-    </Wrap>
-  )
-}
-
-export function CompanyPage() {
-  return (
-    <Wrap className="max-w-3xl">
-      <form className="grid gap-4" onSubmit={(e) => e.preventDefault()}>
-        <div className="grid gap-2">
-          <Label htmlFor="cname">ชื่อร้าน / บริษัท</Label>
-          <Input id="cname" defaultValue="ครัวริมโขง" className="h-10" />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="ctype">ประเภทธุรกิจ</Label>
-          <Input id="ctype" defaultValue="ร้านอาหาร" className="h-10" />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="cabout">เกี่ยวกับร้าน</Label>
-          <Textarea id="cabout" rows={3} defaultValue="ร้านอาหารริมแม่น้ำโขง เปิดทุกวัน 10:00-21:00" />
-        </div>
-        <div className="flex items-center gap-2 rounded-lg bg-muted p-3 text-xs text-muted-foreground">
-          <FileText className="size-4 shrink-0" />
-          ยืนยันตัวตนร้านด้วยทะเบียนพาณิชย์ เพื่อรับป้าย "ร้านยืนยันแล้ว" (เร็วๆ นี้)
-        </div>
-        <Button className="h-10 justify-self-start">บันทึก</Button>
-      </form>
-    </Wrap>
-  )
-}
-
-// Trial phase: everything is free. Paid plans are shown as "coming soon" (draft prices, .claude/specs/revenue.md).
 const plans = [
-  { name: "ทดลองใช้", price: "฿0", note: "ช่วงทดลอง", items: ["ลงประกาศไม่จำกัด", "ดูเบอร์ผู้สมัครฟรี", "แปลประกาศเป็นลาว/พม่าให้ฟรี"], current: true },
-  { name: "ร้านค้า", price: "฿299", note: "/เดือน", items: ["ประกาศไม่จำกัด", "ปลดล็อกเบอร์ไม่จำกัด", "ป้ายร้านยืนยันแล้ว"] },
-  { name: "ธุรกิจ", price: "฿990", note: "/เดือน", items: ["ทุกอย่างในร้านค้า", "จัดอันดับผู้สมัครที่ตรงงาน", "คำถามคัดกรองก่อนสมัคร", "หลายสาขา"] },
+  { name: L("ทดลองใช้", "Trial"), price: "฿0", note: L("ช่วงทดลอง", "trial period"), items: [L("ลงประกาศไม่จำกัด", "Unlimited listings"), L("ดูเบอร์ผู้สมัครฟรี", "Applicant phone numbers free"), L("แปลประกาศเป็นลาว/พม่า/อังกฤษให้ฟรี", "Free Lao / Burmese / English translation")], current: true },
+  { name: L("ร้านค้า", "Shop"), price: "฿299", note: L("/เดือน", "/month"), items: [L("ประกาศไม่จำกัด", "Unlimited listings"), L("ปลดล็อกเบอร์ไม่จำกัด", "Unlimited phone unlocks"), L("ป้ายร้านยืนยันแล้ว", "Verified business badge")] },
+  { name: L("ธุรกิจ", "Business"), price: "฿990", note: L("/เดือน", "/month"), items: [L("ทุกอย่างในร้านค้า", "Everything in Shop"), L("จัดอันดับผู้สมัครที่ตรงงาน", "Best-match applicant ranking"), L("คำถามคัดกรองก่อนสมัคร", "Screening questions"), L("หลายสาขา", "Multiple branches")] },
 ]
 
 export function BillingPage() {
@@ -421,7 +447,7 @@ export function BillingPage() {
           <section key={p.name} className={cn("flex flex-col rounded-xl border bg-card p-5", p.current ? "border-primary ring-1 ring-primary" : "opacity-70")}>
             <div className="flex items-center justify-between">
               <h3 className="font-semibold">{p.name}</h3>
-              {p.current ? <Badge>ใช้อยู่</Badge> : <Badge variant="secondary">เร็วๆ นี้</Badge>}
+              {p.current ? <Badge>{L("ใช้อยู่", "Current")}</Badge> : <Badge variant="secondary">{L("เร็วๆ นี้", "Coming soon")}</Badge>}
             </div>
             <p className="mt-3">
               <span className="text-3xl font-semibold tabular">{p.price}</span>
@@ -431,12 +457,64 @@ export function BillingPage() {
               {p.items.map((i) => <li key={i} className="before:mr-2 before:text-primary before:content-['✓']">{i}</li>)}
             </ul>
             <Button variant="outline" className="mt-5" disabled>
-              {p.current ? "แพ็กเกจปัจจุบัน" : "ยังไม่พร้อมให้บริการ"}
+              {p.current ? L("แพ็กเกจปัจจุบัน", "Your plan") : L("ยังไม่พร้อมให้บริการ", "Not available yet")}
             </Button>
           </section>
         ))}
       </div>
-      <p className="mt-4 text-xs text-muted-foreground">แพ็กเกจเสียเงินยังไม่เปิด ราคาเป็นร่าง · ไม่เก็บเงินจากคนหางาน</p>
+      <p className="mt-4 text-xs text-muted-foreground">{L("แพ็กเกจเสียเงินยังไม่เปิด ราคาเป็นร่าง · ไม่เก็บเงินจากคนหางาน", "Paid plans are not open yet and prices are a draft · job seekers never pay")}</p>
+    </Wrap>
+  )
+}
+
+// "My account": sign-in email, plus the business details that pre-fill every new listing.
+export function AccountPage() {
+  const { session, signOut } = useAuth()
+  const { business, loading } = useBusiness()
+  const [busy, setBusy] = useState(false)
+  const save = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    const s = (k: string) => String(f.get(k) ?? "").trim()
+    setBusy(true)
+    const { error } = await supabase!.from("businesses").upsert({
+      id: session!.user.id,
+      name: s("employer"),
+      district: (s("district") || null) as DistrictId | null,
+      subdistrict: s("subdistrict") || null,
+      lat: s("lat") ? Number(s("lat")) : null,
+      lng: s("lng") ? Number(s("lng")) : null,
+      updated_at: new Date().toISOString(),
+    })
+    setBusy(false)
+    if (error) toast.error(L("บันทึกไม่สำเร็จ", "Could not save"), { description: error.message })
+    else toast.success(L("บันทึกข้อมูลร้านแล้ว", "Business details saved"))
+  }
+  return (
+    <Wrap className="max-w-3xl">
+      <h2 className="text-xl font-semibold">{L("บัญชีของฉัน", "My account")}</h2>
+      <ProfilePhoto />
+      <dl className="mt-4 grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2">
+        <div className="bg-card p-4">
+          <dt className="text-xs text-muted-foreground">{L("อีเมล", "Email")}</dt>
+          <dd className="mt-1 font-semibold break-all">{session?.user.email}</dd>
+        </div>
+        <div className="bg-card p-4">
+          <dt className="text-xs text-muted-foreground">{L("บัญชี", "Account")}</dt>
+          <dd className="mt-1 font-semibold">{L("นายจ้าง", "Employer")}</dd>
+        </div>
+      </dl>
+      <h3 className="mt-8 font-semibold">{L("ข้อมูลร้าน / กิจการ", "Business details")}</h3>
+      <p className="mt-1 text-sm text-muted-foreground">{L("ใช้กรอกให้อัตโนมัติตอนลงประกาศ แก้ในแต่ละประกาศได้ เช่น ประกาศของสาขาอื่น", "Filled in for you when you post a job. You can change them on each listing, e.g. for another branch")}</p>
+      {!loading && (
+        <form className="mt-4 grid gap-4 rounded-xl border p-4 sm:grid-cols-2" onSubmit={save}>
+          <F label={L("ชื่อร้าน / กิจการ", "Business name")} id="employer" wide><Input id="employer" name="employer" required maxLength={120} defaultValue={business?.name} placeholder={L("เช่น ร้านหมูกระทะ", "e.g. Mookata Restaurant")} className="h-10" /></F>
+          <LocationFields defaults={business} />
+          <Button type="submit" className="h-10 sm:justify-self-start" disabled={busy}>{L("บันทึก", "Save")}</Button>
+        </form>
+      )}
+      <AccountSecurity />
+      <Button variant="outline" className="mt-6" onClick={() => signOut()}>{L("ออกจากระบบ", "Sign out")}</Button>
     </Wrap>
   )
 }
