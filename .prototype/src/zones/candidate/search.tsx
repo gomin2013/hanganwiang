@@ -8,7 +8,7 @@ import gsap from "gsap"
 import { JobCard } from "@/components/job-card"
 import { JobPanel, opensInPanel, still } from "@/components/job-panel"
 import { MapFooter, SiteFooter } from "@/components/site-footer"
-import { inBounds, JobMap, type Bounds } from "@/components/job-map"
+import { JobMap } from "@/components/job-map"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -37,7 +37,6 @@ export function SearchPage() {
   const { jobs: liveJobs, loading } = useListings({ live: true })
   // Filters, view and page live in the URL so a link shares exactly this search:
   // ?d=mae-sai&q=เสิร์ฟ&type=daily&foreign=1&now=1&view=list&page=2. Defaults are left out of the URL.
-  // ponytail: map bounds ("search this area") stay local; add ?bbox= if people share map areas.
   const [params, setParams] = useSearchParams()
   const { pathname, state } = useLocation()
   const setParam = (k: string, v: string | null) =>
@@ -56,7 +55,6 @@ export function SearchPage() {
     : ((localStorage.getItem("hw.district") as DistrictId | null) ?? "chiang-saen")
   const pickDistrict = (d: DistrictId) => {
     localStorage.setItem("hw.district", d)
-    setBoundsState(null)
     setParam("d", d) // also drops ?page
   }
   const q = params.get("q") ?? ""
@@ -68,11 +66,6 @@ export function SearchPage() {
   const setForeignOk = (v: boolean) => setParam("foreign", v ? "1" : null)
   const startNow = params.get("now") === "1"
   const setStartNow = (v: boolean) => setParam("now", v ? "1" : null)
-  const [bounds, setBoundsState] = useState<Bounds | null>(null)
-  const setBounds = (b: Bounds | null) => {
-    setBoundsState(b)
-    if (params.has("page")) setParam("page", null)
-  }
   const [activeId, setActiveId] = useState<string | null>(null)
   // "map": desktop = list + map side by side, mobile = map only. "list": list only (wide grid on desktop).
   // No ?view = the screen's default, so a shared link opens well on both phone and desktop.
@@ -112,11 +105,10 @@ export function SearchPage() {
       .sort((a, b) => a.postedDays - b.postedDays)
   }, [liveJobs, district, q, type, foreignOk, startNow])
 
-  const visible = filtered.filter((j) => inBounds(j, bounds))
-  const pages = Math.max(1, Math.ceil(visible.length / PER_PAGE))
+  const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE))
   const current = Math.min(page, pages)
-  const shown = visible.slice((current - 1) * PER_PAGE, current * PER_PAGE)
-  // Cards rise in when the result set changes (filters, page, map area), not on hover re-renders.
+  const shown = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE)
+  // Cards rise in when the result set changes (filters, page), not on hover re-renders.
   const shownKey = shown.map((j) => j.id).join()
   useGSAP(
     () => {
@@ -129,10 +121,9 @@ export function SearchPage() {
     setPage(n)
     listRef.current?.scrollTo({ top: 0, behavior: "smooth" })
   }
-  const anyFilter = q || type !== "all" || foreignOk || startNow || bounds
+  const anyFilter = q || type !== "all" || foreignOk || startNow
 
   const clear = () => {
-    setBoundsState(null)
     // Keep district and view: "clear" means the filters.
     setParams((p) => new URLSearchParams([...p].filter(([k]) => k === "d" || k === "view")), { replace: true })
   }
@@ -216,7 +207,7 @@ export function SearchPage() {
         >
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <h1 className="text-sm text-muted-foreground">
-              <span className="text-base font-semibold text-foreground tabular">{visible.length}</span> {t("jobsFound")}
+              <span className="text-base font-semibold text-foreground tabular">{filtered.length}</span> {t("jobsFound")}
             </h1>
             {anyFilter && (
               <Button variant="link" size="sm" className="h-auto p-0" onClick={clear}>
@@ -233,7 +224,7 @@ export function SearchPage() {
                 <Link to="/employer/post">{t("postJob")}</Link>
               </Button>
             </div>
-          ) : visible.length === 0 ? (
+          ) : filtered.length === 0 ? (
             <div className="grid place-items-center rounded-xl border border-dashed px-6 py-14 text-center">
               <SearchX className="size-8 text-muted-foreground" />
               <p className="mt-3 font-medium">{t("noResults")}</p>
@@ -262,7 +253,7 @@ export function SearchPage() {
               ))}
             </div>
           )}
-          {pages > 1 && <Pager page={current} pages={pages} total={visible.length} onPage={goTo} />}
+          {pages > 1 && <Pager page={current} pages={pages} total={filtered.length} onPage={goTo} />}
           {lang !== "th" && (
             <p className="mt-4 text-center text-xs text-muted-foreground">{t("autoTranslated")}</p>
           )}
@@ -278,7 +269,6 @@ export function SearchPage() {
           jobs={filtered}
           activeId={activeId}
           onHover={setActiveId}
-          onSearchArea={setBounds}
           district={district}
           onOpen={setOpenJob}
           className={cn("min-h-0 border-l", view === "list" && "hidden")}

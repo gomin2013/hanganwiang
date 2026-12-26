@@ -129,6 +129,15 @@ export const districts: {
 ]
 export const districtOf = (id: string | undefined) => districts.find((d) => d.id === id) ?? districts[0]
 
+// The sub-district whose pin centre is closest to a point; null when all are over ~25 km away (off the board's area).
+export function nearestPlace(lat: number, lng: number) {
+  const km = ([a, b]: [number, number]) => Math.hypot((a - lat) * 111, (b - lng) * 104) // 104 = km per degree at 20° N
+  const [best] = districts
+    .flatMap((district) => Object.entries(district.subdistricts).map(([subdistrict, at]) => ({ district, subdistrict, km: km(at) })))
+    .sort((a, b) => a.km - b.km)
+  return best.km <= 25 ? best : null
+}
+
 export function wageLabel(j: Pick<Job, "wage" | "wageMax" | "unit">, short = false) {
   const k = (n: number) => (short && n >= 1000 ? `${Math.round(n / 100) / 10}k` : n.toLocaleString("th-TH"))
   const range = j.wageMax ? `${k(j.wage)}-${k(j.wageMax)}` : k(j.wage)
