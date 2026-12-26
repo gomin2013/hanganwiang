@@ -1,0 +1,86 @@
+import { expect, test } from "../support/fixtures"
+
+test.describe("Help walk-through demos", () => {
+  test("job seekers: step 3 is sending a résumé, not calling", async ({ page }) => {
+    await page.goto("/help")
+    const step = page.getByRole("button", { name: /ส่งเรซูเม่สมัคร/ })
+    await step.click()
+    await expect(page.getByText("โทรหานายจ้าง")).toHaveCount(0)
+  })
+
+  test("employers: the team translates into Lao, Burmese and English", async ({ page }) => {
+    await page.goto("/employer/help")
+    await page.getByRole("button", { name: /ทีมงานตรวจและแปล/ }).click()
+    for (const code of ["TH", "LO", "MY", "EN"]) await expect(page.locator("[data-mark=langs]").getByText(code, { exact: true })).toBeVisible()
+  })
+})
+
+test.describe("Help demo player", () => {
+  test("the seek line jumps to a step and pauses; the search step types", async ({ page }) => {
+    await page.goto("/help")
+    const seek = page.getByRole("slider", { name: "เลื่อนเวลา" })
+    await seek.fill("13")
+    await expect(page.getByRole("button", { name: "เล่น" })).toBeVisible()
+    await expect(page.getByText("0:13 / 0:18")).toBeVisible()
+    await page.getByRole("button", { name: /ค้นหางาน/ }).first().click()
+    await expect(page.locator("[data-mark=search]")).toContainText("เสิร์ฟ", { timeout: 5000 })
+  })
+
+  test("no sound until the user turns it on", async ({ page }) => {
+    await page.addInitScript(() => {
+      const Real = window.AudioContext
+      ;(window as unknown as { made: number }).made = 0
+      window.AudioContext = class extends Real {
+        constructor() {
+          super()
+          ;(window as unknown as { made: number }).made++
+        }
+      }
+    })
+    await page.goto("/help")
+    await page.waitForTimeout(2500)
+    expect(await page.evaluate(() => (window as unknown as { made: number }).made)).toBe(0)
+    const sfx = page.waitForRequest(/sfx\/click\.mp3/)
+    await page.getByRole("button", { name: "เปิดเสียง" }).click()
+    await sfx
+    await expect(page.getByRole("button", { name: "ปิดเสียง" })).toHaveAttribute("aria-pressed", "true")
+  })
+})
+
+test.describe("About pages", () => {
+  test("job seekers and employers each get their own page", async ({ page }) => {
+    await page.goto("/about")
+    await expect(page.getByText("ส่งเรซูเม่สมัครได้เลย")).toBeVisible()
+    await page.goto("/employer/about")
+    await expect(page.getByText("ผู้สมัครส่งเรซูเม่มาให้")).toBeVisible()
+  })
+})
+
+test.describe("Help questions", () => {
+  test("job seekers get grouped questions in their language", async ({ page }) => {
+    await page.goto("/lo/help")
+    await expect(page.getByRole("heading", { name: "ຊີວະປະຫວັດ ແລະ ການສະໝັກວຽກ" })).toBeVisible()
+    await page.getByText("ອາຍຸເທົ່າໃດຈຶ່ງສະໝັກໄດ້").click()
+    await expect(page.getByText("15 ປີຂຶ້ນໄປ ຕາມກົດໝາຍແຮງງານໄທ")).toBeVisible()
+  })
+
+  test("employers get their own questions", async ({ page, as }) => {
+    await as("recruiter")
+    await page.goto("/employer/help")
+    await expect(page.getByRole("heading", { name: "ผู้สมัครและหาคน" })).toBeVisible()
+    await page.getByText("มีหลายสาขา").click()
+    await expect(page.getByText(/สาขาบ้านแซว/)).toBeVisible()
+    await page.screenshot({ path: "test-results/employer-help.png", fullPage: true })
+  })
+})
+
+test.describe("Footer", () => {
+  test("guests see the link to the other side, signed-in accounts do not", async ({ page, as }) => {
+    await page.goto("/help")
+    await expect(page.locator("footer").getByRole("link", { name: /สำหรับนายจ้าง/ })).toBeVisible()
+    await as("candidate")
+    await page.goto("/help")
+    await expect(page.locator("footer").getByRole("link", { name: "TikTok" })).toBeVisible()
+    await expect(page.locator("footer").getByRole("link", { name: /สำหรับนายจ้าง/ })).toHaveCount(0)
+  })
+})
