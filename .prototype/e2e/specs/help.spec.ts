@@ -96,6 +96,7 @@ test.describe("Footer", () => {
     await as("candidate")
     await page.goto("/help")
     await expect(page.locator("footer").getByRole("link", { name: "TikTok" })).toBeVisible()
+    await expect(page.locator("footer").getByRole("link", { name: "YouTube" })).toHaveAttribute("href", "https://www.youtube.com/@hanganwiang")
     await expect(page.locator("footer").getByRole("link", { name: /สำหรับนายจ้าง/ })).toHaveCount(0)
   })
 })
