@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Public pages that answer 200 (see "Assemble" in .github/workflows/pages.yml). Update the host when a custom domain is set. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://gomin2013.github.io/hanganwiang/</loc></url>
+  <url><loc>https://gomin2013.github.io/hanganwiang/lo/</loc></url>
+  <url><loc>https://gomin2013.github.io/hanganwiang/my/</loc></url>
+  <url><loc>https://gomin2013.github.io/hanganwiang/en/</loc></url>
+  <url><loc>https://gomin2013.github.io/hanganwiang/employer</loc></url>
+  <url><loc>https://gomin2013.github.io/hanganwiang/about</loc></url>
+  <url><loc>https://gomin2013.github.io/hanganwiang/help</loc></url>
+  <url><loc>https://gomin2013.github.io/hanganwiang/contact</loc></url>
+  <url><loc>https://gomin2013.github.io/hanganwiang/privacy</loc></url>
+  <url><loc>https://gomin2013.github.io/hanganwiang/terms</loc></url>
+</urlset>

@@ -21,6 +21,7 @@ import { createPortal } from "react-dom";
 import { X, Minus, Plus, Locate, Maximize, Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 
 type MapLibreModule = typeof MapLibreGL;
 
@@ -29,11 +30,8 @@ let maplibrePromise: Promise<MapLibreModule> | null = null;
 function loadMapLibre() {
   maplibrePromise ??= import("maplibre-gl")
     .then((lib) => {
-      if (!lib.getWorkerUrl()) {
-        lib.setWorkerUrl(
-          `https://unpkg.com/maplibre-gl@${lib.getVersion()}/dist/maplibre-gl-worker.mjs`,
-        );
-      }
+      // Served with the app (Vite copies the file), not from unpkg: no third-party CDN, works offline / in e2e.
+      if (!lib.getWorkerUrl()) lib.setWorkerUrl(workerUrl);
       return lib;
     })
     .catch((error) => {

@@ -1,7 +1,9 @@
 import { Search } from "lucide-react"
+import { MapLabels } from "@/components/map-labels"
 import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router"
 
+import { opensInPanel } from "@/components/job-panel"
 import { Button } from "@/components/ui/button"
 import {
   Map,
@@ -13,7 +15,7 @@ import {
 } from "@/components/ui/map"
 import { usePrefs } from "@/lib/prefs"
 import { cn } from "@/lib/utils"
-import { CHIANG_SAEN, wageLabel, type Job } from "@/mock/jobs"
+import { districtOf, wageLabel, type DistrictId, type Job } from "@/mock/jobs"
 import { unitKey } from "@/components/job-card"
 
 export type Bounds = { west: number; east: number; south: number; north: number }
@@ -26,25 +28,33 @@ type Props = {
   activeId: string | null
   onHover: (id: string | null) => void
   onSearchArea: (b: Bounds) => void
+  district: DistrictId
   className?: string
+  // "Job details" in a pin's popup: the quick-view panel on wide screens, else the job page.
+  onOpen?: (id: string) => void
+  children?: React.ReactNode
 }
 
-export function JobMap({ jobs, activeId, onHover, onSearchArea, className }: Props) {
+export function JobMap({ jobs, activeId, onHover, onSearchArea, district, className, onOpen, children }: Props) {
   const { theme } = usePrefs()
+  const d = districtOf(district)
   return (
     <div className={cn("relative overflow-hidden", className)}>
-      <Map theme={theme} center={CHIANG_SAEN} zoom={11.4} minZoom={8} maxZoom={17}>
+      <Map theme={theme} center={d.centre} zoom={d.zoom} minZoom={8} maxZoom={17}>
+        <MapLabels />
+        <FlyTo centre={d.centre} zoom={d.zoom} />
         <MapControls position="bottom-right" showZoom showLocate />
         <SearchAreaButton onSearch={onSearchArea} />
         {jobs.map((job) => (
-          <WagePin key={job.id} job={job} active={job.id === activeId} onHover={onHover} />
+          <WagePin key={job.id} job={job} active={job.id === activeId} onHover={onHover} onOpen={onOpen} />
         ))}
       </Map>
+      {children}
     </div>
   )
 }
 
-function WagePin({ job, active, onHover }: { job: Job; active: boolean; onHover: (id: string | null) => void }) {
+function WagePin({ job, active, onHover, onOpen }: { job: Job; active: boolean; onHover: (id: string | null) => void; onOpen?: (id: string) => void }) {
   const { lang, t } = usePrefs()
   const navigate = useNavigate()
   const tone = {
@@ -71,7 +81,7 @@ function WagePin({ job, active, onHover }: { job: Job; active: boolean; onHover:
           {wageLabel(job, true)}
         </span>
       </MarkerContent>
-      <MarkerPopup className="w-64 rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg">
+      <MarkerPopup offset={popupOffset} className="w-64 rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg">
         <p className="text-sm font-semibold">{job.title[lang]}</p>
         <p className="text-xs text-muted-foreground">
           {job.employer} · ต.{job.subdistrict}
@@ -80,12 +90,21 @@ function WagePin({ job, active, onHover }: { job: Job; active: boolean; onHover:
           {wageLabel(job)}
           <span className="font-normal text-muted-foreground">{t(unitKey[job.unit])}</span>
         </p>
-        <Button size="sm" className="mt-3 w-full" onClick={() => navigate(`/c/jobs/${job.id}`)}>
+        <Button size="sm" className="mt-3 w-full" onClick={(e) => (onOpen && opensInPanel(e) ? onOpen(job.code) : navigate(`/jobs/${job.code}`))}>
           {t("aboutJob")}
         </Button>
       </MarkerPopup>
     </MapMarker>
   )
+}
+
+// Picking another district moves the map there (the Map's center prop only sets the first view).
+function FlyTo({ centre, zoom }: { centre: [number, number]; zoom: number }) {
+  const { map, isLoaded } = useMap()
+  useEffect(() => {
+    if (map && isLoaded) map.flyTo({ center: centre, zoom, duration: 800 })
+  }, [map, isLoaded, centre, zoom])
+  return null
 }
 
 // Appears after the user pans or zooms, like Booking / Agoda "Search this area".
@@ -127,3 +146,16 @@ function SearchAreaButton({ onSearch }: { onSearch: (b: Bounds) => void }) {
     </div>
   )
 }
+
+// marker anchor = bottom of the pill (~28px tall, scale-110 when active): keep the popup clear of it
+const popupOffset = {
+  top: [0, 10],
+  "top-left": [0, 10],
+  "top-right": [0, 10],
+  bottom: [0, -40],
+  "bottom-left": [0, -40],
+  "bottom-right": [0, -40],
+  left: [52, -14],
+  right: [-52, -14],
+  center: [0, 0],
+} satisfies Record<string, [number, number]>

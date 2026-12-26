@@ -1,6 +1,7 @@
 import { Bookmark, Clock, MapPin, Zap } from "lucide-react"
 import { Link } from "react-router"
 
+import { JobArt, artFor } from "@/components/job-art"
 import { Badge } from "@/components/ui/badge"
 import { usePrefs } from "@/lib/prefs"
 import { cn } from "@/lib/utils"
@@ -29,28 +30,59 @@ type Props = {
   saved?: boolean
   onHover?: (id: string | null) => void
   onToggleSave?: (id: string) => void
+  // Quick view: a plain click on desktop opens the side panel instead of the job page.
+  onOpen?: (code: string, e: React.MouseEvent) => void
+  open?: boolean
 }
 
-export function JobCard({ job, active, saved, onHover, onToggleSave }: Props) {
+// Example job from the team (listings.sample): always labelled, never callable.
+export function SampleBadge({ className }: { className?: string }) {
+  const { t } = usePrefs()
+  return (
+    <span
+      className={cn(
+        "inline-flex w-fit items-center rounded-md border border-dashed border-amber-400 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950/40 dark:text-amber-300",
+        className,
+      )}
+    >
+      {t("sampleJob")}
+    </span>
+  )
+}
+
+export function JobCard({ job, active, saved, onHover, onToggleSave, onOpen, open }: Props) {
   const { lang, t } = usePrefs()
   return (
     <article
+      data-job-card
+      aria-current={open || undefined}
       onMouseEnter={() => onHover?.(job.id)}
       onMouseLeave={() => onHover?.(null)}
       className={cn(
-        "group relative rounded-xl border bg-card p-4 transition-[border-color,box-shadow] duration-200",
-        active ? "border-primary shadow-[0_0_0_3px_var(--brand-soft)]" : "hover:border-foreground/20",
+        "group relative isolate overflow-hidden rounded-xl border bg-card p-4 transition-[border-color,box-shadow] duration-200",
+        active || open ? "border-primary shadow-[0_0_0_3px_var(--brand-soft)]" : "hover:border-foreground/20",
       )}
     >
+      {/* Picture as the card background: right side, fading in from the left, muted (half saturation, lower opacity) so it stays behind the text. */}
+      <JobArt
+        art={artFor(job)}
+        bare
+        className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-3/5 opacity-45 saturate-50 [mask-image:linear-gradient(to_right,transparent,black_75%)] dark:opacity-25"
+      />
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
+          {/* White rounded backing so text stays readable over the background picture. */}
+          <div className="-mx-1.5 w-fit max-w-full rounded-md bg-card/85 px-1.5 py-0.5">
           <Link
-            to={`/c/jobs/${job.id}`}
+            to={`/jobs/${job.code}`}
+            onClick={(e) => onOpen?.(job.code, e)}
             className="block truncate text-[15px] font-semibold after:absolute after:inset-0 focus-visible:outline-none"
           >
             {job.title[lang]}
           </Link>
           <p className="truncate text-sm text-muted-foreground">{job.employer}</p>
+          </div>
+          {job.sample && <SampleBadge className="mt-1.5" />}
         </div>
         <button
           type="button"
@@ -70,6 +102,7 @@ export function JobCard({ job, active, saved, onHover, onToggleSave }: Props) {
 
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-muted-foreground">
         <JobTypeBadge type={job.type} />
+        <span className="inline-flex items-center gap-x-3 gap-y-1.5 rounded-md bg-card/85 px-1.5 py-0.5">
         <span className="inline-flex items-center gap-1">
           <MapPin className="size-3.5" />
           ต.{job.subdistrict}
@@ -84,6 +117,7 @@ export function JobCard({ job, active, saved, onHover, onToggleSave }: Props) {
             {t("startNow")}
           </span>
         )}
+        </span>
       </div>
     </article>
   )
