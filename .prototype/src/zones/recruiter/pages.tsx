@@ -306,12 +306,13 @@ export function PostJobPage() {
   const [error, setError] = useState("")
   const [photo, setPhoto] = useState<File | null>(null)
 
-  const run = async (fn: () => Promise<{ error: { message: string } | null }>, kind: "form" | "request") => {
+  const run = async (fn: () => Promise<{ error: { message: string; code?: string } | null }>, kind: "form" | "request") => {
     setBusy(true)
     setError("")
     const { error } = await fn()
     setBusy(false)
-    if (error) setError(L("ส่งไม่สำเร็จ ตรวจข้อมูลแล้วลองใหม่", "Could not send. Check the details and try again") + " (" + error.message + ")")
+    if (error?.code === "P0429") setError(L("ส่งได้ไม่เกิน 10 รายการต่อชั่วโมง รอสักครู่แล้วลองใหม่", "You can send up to 10 per hour. Wait a while and try again"))
+    else if (error) setError(L("ส่งไม่สำเร็จ ตรวจข้อมูลแล้วลองใหม่", "Could not send. Check the details and try again") + " (" + error.message + ")")
     else {
       setDone(kind)
       toast.success(kind === "form" ? L("ส่งประกาศแล้ว รอทีมงานตรวจ", "Listing sent for review") : L("ส่งให้ทีมงานแล้ว", "Sent to the team"))
@@ -337,7 +338,8 @@ export function PostJobPage() {
     run(async () => {
       const path = `${session!.user.id}/${crypto.randomUUID()}.${photo.name.split(".").pop()?.toLowerCase() || "jpg"}`
       const up = await supabase!.storage.from("listing-photos").upload(path, photo, { contentType: photo.type })
-      if (up.error) return { error: up.error }
+      // The hourly photo cap is in the storage policy, so it comes back as a policy error.
+      if (up.error) return { error: { message: up.error.message, code: /row-level security/.test(up.error.message) ? "P0429" : undefined } }
       return await supabase!.from("listing_requests").insert({ kind: "photo", photo_path: path, consent: true, langs })
     }, "request")
   }
