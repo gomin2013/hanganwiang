@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "hanganwiang-admin": {
+      "command": "fnox",
+      "args": ["exec", "--", "node", "mcp/server.mjs"]
+    }
+  }
+}
