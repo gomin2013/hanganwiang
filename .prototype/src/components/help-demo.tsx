@@ -159,7 +159,7 @@ export function HelpDemo({
 
   return (
     <div ref={root} className="grid gap-4 md:grid-cols-[minmax(0,1fr)_15rem]">
-      <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+      <div className="self-start overflow-hidden rounded-xl border bg-card shadow-sm">
         <div aria-hidden>
           <div className="flex items-center gap-3 border-b bg-muted/60 px-3 py-2">
             <span className="flex gap-1.5">

@@ -31,7 +31,7 @@ const words: [ArtKey, RegExp][] = [
 ]
 
 export function artFor(job: Pick<Job, "title" | "artwork">): ArtKey {
-  if (job.artwork && job.artwork in art) return job.artwork as ArtKey
+  if (job.artwork && Object.hasOwn(art, job.artwork)) return job.artwork as ArtKey
   const text = `${job.title.th} ${job.title.en}`.toLowerCase()
   return words.find(([, re]) => re.test(text))?.[0] ?? "general"
 }

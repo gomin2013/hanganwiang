@@ -1,6 +1,6 @@
 // Mock screens for the help demos (components/help-demo.tsx). Plain HTML copies of our UI with made-up jobs:
 // cheap to keep in step with the real pages, no screenshots per language. data-mark = what the step frames.
-import { Bookmark, Check, Clock, Map as MapIcon, MapPin, Search, Send } from "lucide-react"
+import { Bookmark, Check, Clock, Map as MapIcon, MapPin, QrCode, Search, Send, Share2 } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { L } from "@/lib/locale"
@@ -42,6 +42,17 @@ const Btn = ({ children, mark, pressed, outline }: { children: ReactNode; mark?:
   </span>
 )
 
+// The QR card the share menu opens (components/qr-dialog.tsx), small.
+const QrCard = ({ title, hint }: { title: string; hint: string }) => (
+  <div className="grid w-32 justify-items-center gap-1.5 rounded-xl bg-linear-to-br from-[#0b72ff] to-[#0a3f9c] p-3 text-center text-white">
+    <span className="grid justify-items-center rounded-lg bg-white p-2 text-[#0a3f9c]">
+      <QrCode className="size-16" />
+      <span className="mt-1 text-[10px] font-semibold">{title}</span>
+    </span>
+    <span className="text-[10px]">{hint}</span>
+  </div>
+)
+
 export function useCandidateDemo(): { steps: DemoStep[]; scenes: Record<string, Scene> } {
   const { t } = usePrefs()
   const job = (
@@ -61,6 +72,7 @@ export function useCandidateDemo(): { steps: DemoStep[]; scenes: Record<string, 
       { scene: "list", mark: "card", title: t("guide2"), body: t("guide2b") },
       { scene: "job", mark: "call", title: t("guide3"), body: t("guide3b"), done: true },
       { scene: "job", mark: "save", title: t("guide4"), body: t("guide4b") },
+      { scene: "share", mark: "share", title: t("guide5"), body: t("guide5b"), done: true },
     ],
     scenes: {
       search: ({ clicked, typed }) => (
@@ -93,6 +105,15 @@ export function useCandidateDemo(): { steps: DemoStep[]; scenes: Record<string, 
           <Card title="คนงานสวน" shop="สวนลำไย" wage="350 ฿" />
         </div>
       ),
+      share: ({ clicked }) => (
+        <div className="flex items-start justify-between gap-3">
+          {job}
+          <div className="grid justify-items-end gap-3">
+            <Btn mark="share" outline pressed={clicked}><Share2 className="size-3.5" /> {t("share")}</Btn>
+            {clicked && <QrCard title="พนักงานเสิร์ฟ" hint={t("qrHint")} />}
+          </div>
+        </div>
+      ),
       job: ({ clicked, mark }) => (
         <div className="grid h-full content-between">
           <div className="flex items-start justify-between gap-3">
@@ -119,6 +140,7 @@ export function useEmployerDemo(): { steps: DemoStep[]; scenes: Record<string, S
       { scene: "login", mark: "tab", title: L("เข้าสู่ระบบ", "Log in"), body: L("กดเข้าสู่ระบบ เลือกแท็บ \"สำหรับนายจ้าง\" แล้วเข้าด้วย Google หรืออีเมล", "Press Log in, choose the \"For employers\" tab, then use Google or email") },
       { scene: "post", mark: "submit", done: true, title: L("กรอกประกาศแล้วส่ง", "Fill in and submit"), body: L("กรอกตำแหน่ง ค่าจ้าง เวลาทำงาน และเบอร์โทร (ชื่อร้านและที่ตั้งดึงจาก \"บัญชีของฉัน\") หรือวางข้อความเดิม / อัปโหลดรูปใบประกาศ ให้ทีมงานทำให้", "Enter the position, wage, hours and phone (business name and location come from \"My account\"), or paste your old post / upload a photo of the notice and let the team do it") },
       { scene: "review", mark: "langs", title: L("ทีมงานตรวจและแปล", "The team checks and translates"), body: L("เราตรวจว่าประกาศครบและไม่ผิดกฎหมาย แล้วแปลเป็นภาษาลาว พม่า หรืออังกฤษตามที่คุณเลือกให้ฟรี ประกาศขึ้นเว็บ คนหางานส่งเรซูเม่มาสมัคร แจ้งเตือนที่เมนู \"ผู้สมัคร\"", "We check the listing is complete and legal, translate it into the Lao, Burmese or English you picked for free, and put it online. Job seekers apply with a résumé and you are notified under \"Applicants\""), click: false },
+      { scene: "share", mark: "share", done: true, title: L("แชร์ประกาศ หรือติด QR หน้าร้าน", "Share it, or put up a QR code"), body: L("กด \"แชร์\" ใน \"ประกาศของฉัน\" ส่งลิงก์ทาง LINE หรือ Facebook หรือบันทึก QR code ไปพิมพ์ติดหน้าร้าน", "Press \"Share\" under \"My listings\" to send the link by LINE or Facebook, or save the QR code and print it for the shop front") },
       { scene: "mine", mark: "close", done: true, title: L("ปิดรับเมื่อได้คนแล้ว", "Close it once hired"), body: L("ดูเรซูเม่และโทรกลับผู้สมัครในเมนู \"ผู้สมัคร\" ได้คนแล้วปิดประกาศในเมนู \"ประกาศของฉัน\"", "Read résumés and call applicants back under \"Applicants\". Once hired, close the listing under \"My listings\"") },
     ],
     scenes: {
@@ -172,13 +194,26 @@ export function useEmployerDemo(): { steps: DemoStep[]; scenes: Record<string, S
           </div>
         </div>
       ),
+      share: ({ clicked }) => (
+        <div className="grid gap-3">
+          <p className="font-medium">{L("ประกาศของฉัน", "My listings")}</p>
+          <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
+            <div>
+              <p className="font-medium">{L("พนักงานเสิร์ฟ", "Waiter")}</p>
+              <p className="text-xs text-muted-foreground">{L("เปิดรับ", "Open")}</p>
+            </div>
+            <Btn mark="share" outline pressed={clicked}><Share2 className="size-3.5" /> {L("แชร์", "Share")}</Btn>
+          </div>
+          {clicked && <div className="justify-self-end"><QrCard title={L("พนักงานเสิร์ฟ", "Waiter")} hint={L("สแกนเพื่อดูงานนี้", "Scan to see this job")} /></div>}
+        </div>
+      ),
       mine: ({ clicked }) => (
         <div className="grid gap-2">
           <p className="font-medium">{L("ประกาศของฉัน", "My listings")}</p>
           <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
             <div>
               <p className="font-medium">{L("พนักงานเสิร์ฟ", "Waiter")}</p>
-              <p className="text-xs text-muted-foreground">{clicked ? L("ปิดรับแล้ว", "Closed") : L("ขึ้นเว็บอยู่ · มีคนดู 48 ครั้ง", "Online · 48 views")}</p>
+              <p className="text-xs text-muted-foreground">{clicked ? L("ปิดรับแล้ว", "Closed") : L("เปิดรับ", "Open")}</p>
             </div>
             <Btn mark="close" outline pressed={clicked}>{clicked ? L("ปิดแล้ว", "Closed") : L("ปิดรับ", "Close")}</Btn>
           </div>

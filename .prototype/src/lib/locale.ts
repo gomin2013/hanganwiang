@@ -12,7 +12,8 @@ export const routerBase = BASE + (LANGS.includes(seg) ? `/${seg}` : "")
 // ponytail: full page load on switch (the router's basename is fixed at start); cheap, and language changes are rare.
 export function goLang(l: Lang) {
   const rest = location.pathname.slice(routerBase.length)
-  location.assign(BASE + (l === "th" ? "" : `/${l}`) + rest + location.search + location.hash)
+  // With the origin: on a domain root, a path such as //other.site would otherwise leave the site.
+  location.assign(location.origin + BASE + (l === "th" ? "" : `/${l}`) + rest + location.search + location.hash)
 }
 
 // Employer and team pages are written in Thai with an English version only (employers are Thai or English

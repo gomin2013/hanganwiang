@@ -11,11 +11,12 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
     {
       title: "บัญชีและการเข้าสู่ระบบ",
       items: [
-        { q: "ต้องสมัครสมาชิกไหม", a: "ดูงานและบันทึกงานที่สนใจได้เลยโดยไม่ต้องมีบัญชี (งานที่บันทึกเก็บไว้ในเครื่องนี้) ถ้าจะสมัครงาน ต้องมีบัญชีคนหางานและเรซูเม่ที่ทีมงานตรวจแล้ว" },
+        { q: "ต้องสมัครสมาชิกไหม", a: "ดูและแชร์งานได้เลยโดยไม่ต้องมีบัญชี ถ้าจะบันทึกงานที่สนใจ ต้องเข้าสู่ระบบ (งานที่บันทึกเก็บไว้ในเครื่องนี้) ถ้าจะสมัครงาน ต้องมีเรซูเม่ที่ทีมงานตรวจแล้วด้วย" },
         { q: "สมัครสมาชิกยังไง", a: "กด \"เข้าสู่ระบบ\" มุมขวาบน เลือกแท็บ \"หางาน\" แล้วเข้าด้วย Google หรือสมัครด้วยอีเมล ถ้าสมัครด้วยอีเมล ต้องกดลิงก์ยืนยันในอีเมลก่อน (ถ้าไม่เห็น ดูในโฟลเดอร์สแปม)" },
         { q: "เปลี่ยนบัญชีคนหางานเป็นนายจ้างได้ไหม", a: "ไม่ได้ 1 บัญชีเป็นได้ประเภทเดียว ถ้าจะลงประกาศงานด้วย ให้สมัครบัญชีนายจ้างด้วยอีเมลอื่น" },
         { q: "ลืมรหัสผ่าน", a: "ในหน้าเข้าสู่ระบบ กด \"ลืมรหัสผ่าน?\" ใส่อีเมลที่ใช้สมัคร แล้วกดลิงก์ในอีเมลเพื่อตั้งรหัสใหม่ ลิงก์ใช้ได้ 1 ชั่วโมง ถ้าคุณเข้าด้วย Google ให้เปลี่ยนรหัสผ่านที่บัญชี Google" },
         { q: "เปลี่ยนรหัสผ่าน หรือเชื่อมบัญชี Google", a: "ไปที่เมนู \"บัญชีของฉัน\" เปลี่ยนรหัสผ่านต้องใส่รหัสผ่านปัจจุบันด้วย และเชื่อม Google ไว้ เพื่อเข้าได้ทั้งสองแบบ" },
+        { q: "ใส่รูปโปรไฟล์ได้ไหม", a: "ได้ ที่เมนู \"บัญชีของฉัน\" กด \"เพิ่มรูป\" เปลี่ยนหรือลบได้ทุกเมื่อ ไม่บังคับ นายจ้างไม่เห็นรูปนี้ และไม่แสดงในเรซูเม่" },
         { q: "ลบบัญชี", a: "แจ้งที่ \"ติดต่อทีมงาน\" เราจะลบบัญชีและข้อมูลของคุณให้ภายใน 30 วัน" },
       ],
     },
@@ -34,6 +35,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       items: [
         { q: "อ่านเป็นภาษาลาวหรือพม่าได้ไหม", a: "ได้ เปลี่ยนภาษาที่ปุ่มภาษามุมขวาบน ประกาศแปลเป็นลาว พม่า หรืออังกฤษโดยทีมงาน ตามที่นายจ้างเลือก ประกาศที่ไม่ได้แปลจะแสดงเป็นภาษาไทย" },
         { q: "หางานใกล้บ้านบนแผนที่", a: "เลือกอำเภอ แล้วเลื่อนหรือซูมแผนที่ไปตรงที่อยากทำงาน กด \"ค้นหาในบริเวณนี้\" รายการจะเหลือแค่งานในบริเวณนั้น" },
+        { q: "แชร์งานให้เพื่อนยังไง", a: "เปิดประกาศแล้วกด \"แชร์\" เลือกคัดลอกลิงก์ LINE, Facebook, WhatsApp หรืออีเมล ถ้าอยู่ด้วยกัน เลือก \"QR code\" ให้เพื่อนสแกนด้วยกล้องมือถือ หรือบันทึกเป็นรูปส่งต่อได้ คนรับเปิดดูได้เลยไม่ต้องมีบัญชี" },
         { q: "\"งานตัวอย่าง\" คืออะไร", a: "ประกาศที่ทีมงานใส่ไว้ให้เห็นว่าประกาศหน้าตาแบบไหน ไม่ใช่งานจริง สมัครไม่ได้ และจะลบออกเมื่อมีงานจริงเข้ามา" },
         { q: "ไม่มีบัตรประชาชนไทย สมัครได้ไหม", a: "ดูที่ \"เอกสารที่รับ\" ในประกาศ บางงานรับ MOU / พาสปอร์ต หรือบัตรชมพู นายจ้างต้องรับเฉพาะคนที่มีเอกสารทำงานถูกต้อง" },
       ],
@@ -50,11 +52,12 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
     {
       title: "Account and sign-in",
       items: [
-        { q: "Do I need an account?", a: "You can browse and save jobs without one (saved jobs stay on this device). To apply, you need a job seeker account and a résumé the team has checked." },
+        { q: "Do I need an account?", a: "You can browse and share jobs without one. To save jobs, log in (saved jobs stay on this device). To apply, you also need a résumé the team has checked." },
         { q: "How do I sign up?", a: "Press \"Log in\" at the top right, choose the \"Find a job\" tab, then use Google or sign up with email. With email, press the confirmation link we send first (check spam if you don't see it)." },
         { q: "Can I switch my job seeker account to an employer one?", a: "No. One account has one type. To post jobs too, sign up for an employer account with another email." },
         { q: "I forgot my password", a: "On the sign-in page press \"Forgot password?\", enter your email and open the link we send to set a new password. The link works for 1 hour. If you sign in with Google, change your password in your Google Account." },
         { q: "Change my password or connect Google", a: "Go to \"My account\". Changing the password needs your current one. Connect Google there to sign in either way." },
+        { q: "Can I add a profile photo?", a: "Yes. Go to \"My account\" and press \"Add photo\". Change or remove it any time. It is optional, employers don't see it, and it is not on your résumé." },
         { q: "Delete my account", a: "Tell us through \"Contact the team\". We delete your account and data within 30 days." },
       ],
     },
@@ -73,6 +76,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       items: [
         { q: "Can I read in Lao or Burmese?", a: "Yes. Change the language with the button at the top right. The team translates listings into Lao, Burmese or English, as the employer picks; listings not translated show in Thai." },
         { q: "Jobs near me on the map", a: "Pick a district, move or zoom the map to where you want to work, and press \"Search this area\". The list then shows only jobs there." },
+        { q: "How do I share a job with a friend?", a: "Open the listing and press \"Share\": copy the link, or send it by LINE, Facebook, WhatsApp or email. Together in person? Pick \"QR code\" and let them scan it with their phone camera, or save it as a picture. They can open it without an account." },
         { q: "What is a \"Sample job\"?", a: "A listing the team added to show what listings look like. It isn't a real job, you can't apply, and it goes once real jobs come in." },
         { q: "No Thai ID card. Can I still apply?", a: "Check \"Work documents accepted\" on the listing. Some jobs accept MOU / passport or a pink card. Employers may hire only people with valid work documents." },
       ],
@@ -89,11 +93,12 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
     {
       title: "ບັນຊີ ແລະ ການເຂົ້າສູ່ລະບົບ",
       items: [
-        { q: "ຕ້ອງສະໝັກສະມາຊິກບໍ", a: "ເບິ່ງວຽກ ແລະ ບັນທຶກວຽກໄດ້ເລີຍໂດຍບໍ່ຕ້ອງມີບັນຊີ (ວຽກທີ່ບັນທຶກເກັບໄວ້ໃນເຄື່ອງນີ້) ຖ້າຈະສະໝັກວຽກ ຕ້ອງມີບັນຊີຄົນຊອກວຽກ ແລະ ຊີວະປະຫວັດທີ່ທີມງານກວດແລ້ວ" },
+        { q: "ຕ້ອງສະໝັກສະມາຊິກບໍ", a: "ເບິ່ງ ແລະ ແບ່ງປັນວຽກໄດ້ເລີຍໂດຍບໍ່ຕ້ອງມີບັນຊີ ຖ້າຈະບັນທຶກວຽກ ຕ້ອງເຂົ້າສູ່ລະບົບ (ວຽກທີ່ບັນທຶກເກັບໄວ້ໃນເຄື່ອງນີ້) ຖ້າຈະສະໝັກວຽກ ຕ້ອງມີຊີວະປະຫວັດທີ່ທີມງານກວດແລ້ວນຳ" },
         { q: "ສະໝັກສະມາຊິກແນວໃດ", a: "ກົດ \"ເຂົ້າສູ່ລະບົບ\" ມຸມຂວາເທິງ ເລືອກແຖບ \"ຊອກວຽກ\" ແລ້ວເຂົ້າດ້ວຍ Google ຫຼື ສະໝັກດ້ວຍອີເມວ ຖ້າສະໝັກດ້ວຍອີເມວ ຕ້ອງກົດລິ້ງຢືນຢັນໃນອີເມວກ່ອນ (ຖ້າບໍ່ເຫັນ ໃຫ້ເບິ່ງໃນໂຟນເດີສະແປມ)" },
         { q: "ປ່ຽນບັນຊີຄົນຊອກວຽກເປັນນາຍຈ້າງໄດ້ບໍ", a: "ບໍ່ໄດ້ 1 ບັນຊີເປັນໄດ້ປະເພດດຽວ ຖ້າຈະລົງປະກາດວຽກນຳ ໃຫ້ສະໝັກບັນຊີນາຍຈ້າງດ້ວຍອີເມວອື່ນ" },
         { q: "ລືມລະຫັດຜ່ານ", a: "ໃນໜ້າເຂົ້າສູ່ລະບົບ ກົດ \"ລືມລະຫັດຜ່ານ?\" ໃສ່ອີເມວທີ່ໃຊ້ສະໝັກ ແລ້ວກົດລິ້ງໃນອີເມວເພື່ອຕັ້ງລະຫັດໃໝ່ ລິ້ງໃຊ້ໄດ້ 1 ຊົ່ວໂມງ ຖ້າທ່ານເຂົ້າດ້ວຍ Google ໃຫ້ປ່ຽນລະຫັດຜ່ານທີ່ບັນຊີ Google" },
         { q: "ປ່ຽນລະຫັດຜ່ານ ຫຼື ເຊື່ອມບັນຊີ Google", a: "ໄປທີ່ເມນູ \"ບັນຊີຂອງຂ້ອຍ\" ປ່ຽນລະຫັດຜ່ານຕ້ອງໃສ່ລະຫັດຜ່ານປັດຈຸບັນນຳ ແລະ ເຊື່ອມ Google ໄວ້ ເພື່ອເຂົ້າໄດ້ທັງສອງແບບ" },
+        { q: "ໃສ່ຮູບໂປຣໄຟລ໌ໄດ້ບໍ", a: "ໄດ້ ທີ່ເມນູ \"ບັນຊີຂອງຂ້ອຍ\" ກົດ \"ເພີ່ມຮູບ\" ປ່ຽນ ຫຼື ລຶບໄດ້ທຸກເວລາ ບໍ່ບັງຄັບ ນາຍຈ້າງບໍ່ເຫັນຮູບນີ້ ແລະ ບໍ່ສະແດງໃນຊີວະປະຫວັດ" },
         { q: "ລຶບບັນຊີ", a: "ແຈ້ງທີ່ \"ຕິດຕໍ່ທີມງານ\" ພວກເຮົາຈະລຶບບັນຊີ ແລະ ຂໍ້ມູນຂອງທ່ານພາຍໃນ 30 ວັນ" },
       ],
     },
@@ -112,6 +117,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       items: [
         { q: "ອ່ານເປັນພາສາລາວ ຫຼື ມຽນມາໄດ້ບໍ", a: "ໄດ້ ປ່ຽນພາສາທີ່ປຸ່ມພາສາມຸມຂວາເທິງ ປະກາດແປເປັນລາວ ມຽນມາ ຫຼື ອັງກິດໂດຍທີມງານ ຕາມທີ່ນາຍຈ້າງເລືອກ ປະກາດທີ່ບໍ່ໄດ້ແປຈະສະແດງເປັນພາສາໄທ" },
         { q: "ຊອກວຽກໃກ້ບ້ານໃນແຜນທີ່", a: "ເລືອກເມືອງ ແລ້ວເລື່ອນ ຫຼື ຊູມແຜນທີ່ໄປບ່ອນທີ່ຢາກເຮັດວຽກ ກົດ \"ຊອກໃນບໍລິເວນນີ້\" ລາຍການຈະເຫຼືອແຕ່ວຽກໃນບໍລິເວນນັ້ນ" },
+        { q: "ແບ່ງປັນວຽກໃຫ້ໝູ່ແນວໃດ", a: "ເປີດປະກາດແລ້ວກົດ \"ແບ່ງປັນ\" ເລືອກສຳເນົາລິ້ງ LINE, Facebook, WhatsApp ຫຼື ອີເມວ ຖ້າຢູ່ນຳກັນ ເລືອກ \"QR code\" ໃຫ້ໝູ່ສະແກນດ້ວຍກ້ອງໂທລະສັບ ຫຼື ບັນທຶກເປັນຮູບສົ່ງຕໍ່ໄດ້ ຜູ້ຮັບເປີດເບິ່ງໄດ້ເລີຍບໍ່ຕ້ອງມີບັນຊີ" },
         { q: "\"ວຽກຕົວຢ່າງ\" ແມ່ນຫຍັງ", a: "ປະກາດທີ່ທີມງານໃສ່ໄວ້ໃຫ້ເຫັນວ່າປະກາດເປັນແນວໃດ ບໍ່ແມ່ນວຽກແທ້ ສະໝັກບໍ່ໄດ້ ແລະ ຈະລຶບອອກເມື່ອມີວຽກແທ້ເຂົ້າມາ" },
         { q: "ບໍ່ມີບັດປະຈຳຕົວໄທ ສະໝັກໄດ້ບໍ", a: "ເບິ່ງທີ່ \"ເອກະສານທີ່ຮັບ\" ໃນປະກາດ ບາງວຽກຮັບ MOU / ໜັງສືຜ່ານແດນ ຫຼື ບັດສີບົວ ນາຍຈ້າງຕ້ອງຮັບສະເພາະຄົນທີ່ມີເອກະສານເຮັດວຽກຖືກຕ້ອງ" },
       ],
@@ -128,11 +134,12 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
     {
       title: "အကောင့်နှင့် အကောင့်ဝင်ခြင်း",
       items: [
-        { q: "အကောင့် လိုပါသလား", a: "အကောင့်မရှိဘဲ အလုပ်ကြည့်ခြင်းနှင့် သိမ်းခြင်း ပြုလုပ်နိုင်သည် (သိမ်းထားသောအလုပ်များ ဤစက်ထဲတွင်သာ ရှိသည်)။ လျှောက်ရန်မူ အလုပ်ရှာသူအကောင့်နှင့် အဖွဲ့စစ်ဆေးပြီးသော ကိုယ်ရေးရာဇဝင် လိုသည်။" },
+        { q: "အကောင့် လိုပါသလား", a: "အကောင့်မရှိဘဲ အလုပ်ကြည့်ခြင်းနှင့် မျှဝေခြင်း ပြုလုပ်နိုင်သည်။ အလုပ်သိမ်းရန် အကောင့်ဝင်ပါ (သိမ်းထားသောအလုပ်များ ဤစက်ထဲတွင်သာ ရှိသည်)။ လျှောက်ရန် အဖွဲ့စစ်ဆေးပြီးသော ကိုယ်ရေးရာဇဝင်လည်း လိုသည်။" },
         { q: "အကောင့် ဘယ်လိုဖွင့်ရမလဲ", a: "ညာဘက်အပေါ်ရှိ \"အကောင့်ဝင်ရန်\" ကိုနှိပ်ပါ၊ \"အလုပ်ရှာ\" tab ကိုရွေးပြီး Google ဖြင့်ဝင်ပါ သို့မဟုတ် အီးမေးလ်ဖြင့် စာရင်းသွင်းပါ။ အီးမေးလ်ဖြင့်ဆိုလျှင် အီးမေးလ်ထဲရှိ အတည်ပြုလင့်ခ်ကို အရင်နှိပ်ပါ (မတွေ့ပါက spam folder တွင်ကြည့်ပါ)။" },
         { q: "အလုပ်ရှာသူအကောင့်ကို အလုပ်ရှင်အကောင့် ပြောင်းလို့ရလား", a: "မရပါ။ အကောင့်တစ်ခုသည် အမျိုးအစားတစ်ခုသာ ဖြစ်နိုင်သည်။ ကြော်ငြာတင်လိုပါက အခြားအီးမေးလ်ဖြင့် အလုပ်ရှင်အကောင့် ဖွင့်ပါ။" },
         { q: "စကားဝှက် မေ့သွားသည်", a: "အကောင့်ဝင်စာမျက်နှာတွင် \"စကားဝှက် မေ့နေပါသလား\" ကိုနှိပ်ပါ၊ စာရင်းသွင်းထားသော အီးမေးလ်ထည့်ပြီး အီးမေးလ်ထဲရှိ လင့်ခ်ဖြင့် စကားဝှက်အသစ်သတ်မှတ်ပါ။ လင့်ခ်သည် ၁ နာရီသာ အသုံးပြုနိုင်သည်။ Google ဖြင့်ဝင်ပါက Google အကောင့်တွင် စကားဝှက်ပြောင်းပါ။" },
         { q: "စကားဝှက်ပြောင်းခြင်း သို့မဟုတ် Google ချိတ်ဆက်ခြင်း", a: "\"ကျွန်ုပ်၏အကောင့်\" သို့သွားပါ။ စကားဝှက်ပြောင်းရန် လက်ရှိစကားဝှက် လိုသည်။ နည်းလမ်းနှစ်မျိုးလုံးဖြင့် ဝင်နိုင်ရန် Google ကို ထိုနေရာတွင် ချိတ်ဆက်ပါ။" },
+        { q: "ပရိုဖိုင်ပုံ ထည့်လို့ရလား", a: "ရပါသည်။ \"ကျွန်ုပ်၏အကောင့်\" တွင် \"ပုံထည့်ရန်\" ကိုနှိပ်ပါ။ အချိန်မရွေး ပြောင်းနိုင်၊ ဖျက်နိုင်သည်။ မထည့်လည်းရပါသည်။ အလုပ်ရှင်များ ဤပုံကို မမြင်ရပါ၊ ကိုယ်ရေးရာဇဝင်တွင်လည်း မပြပါ။" },
         { q: "အကောင့်ဖျက်ခြင်း", a: "\"အဖွဲ့ကို ဆက်သွယ်ရန်\" မှ အကြောင်းကြားပါ။ သင့်အကောင့်နှင့် အချက်အလက်များကို ရက် ၃၀ အတွင်း ဖျက်ပေးမည်။" },
       ],
     },
@@ -151,6 +158,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       items: [
         { q: "လာအို သို့မဟုတ် မြန်မာဘာသာဖြင့် ဖတ်လို့ရလား", a: "ရပါသည်။ ညာဘက်အပေါ်ရှိ ဘာသာစကားခလုတ်ဖြင့် ပြောင်းပါ။ အလုပ်ရှင်ရွေးသည့်အတိုင်း အဖွဲ့က လာအို၊ မြန်မာ သို့မဟုတ် အင်္ဂလိပ်ဘာသာ ပြန်ပေးသည်။ ဘာသာမပြန်ထားသော ကြော်ငြာများ ထိုင်းဘာသာဖြင့် ပြသည်။" },
         { q: "မြေပုံပေါ်တွင် အိမ်နီးအလုပ် ရှာခြင်း", a: "ခရိုင်ကိုရွေးပြီး အလုပ်လုပ်လိုသောနေရာသို့ မြေပုံကို ရွှေ့ သို့မဟုတ် ချဲ့ပါ၊ \"ဤနေရာတွင်ရှာ\" ကိုနှိပ်ပါ။ ထိုနေရာရှိ အလုပ်များသာ စာရင်းတွင် ကျန်မည်။" },
+        { q: "အလုပ်ကို သူငယ်ချင်းထံ ဘယ်လိုမျှဝေရမလဲ", a: "ကြော်ငြာကိုဖွင့်ပြီး \"မျှဝေရန်\" ကိုနှိပ်ပါ။ လင့်ခ်ကူးယူပါ သို့မဟုတ် LINE၊ Facebook၊ WhatsApp၊ အီးမေးလ်ဖြင့် ပို့ပါ။ အတူရှိနေပါက \"QR code\" ကိုရွေးပြီး ဖုန်းကင်မရာဖြင့် စကင်ဖတ်ခိုင်းပါ သို့မဟုတ် ပုံအဖြစ် သိမ်းပြီး ပို့ပါ။ လက်ခံသူသည် အကောင့်မလိုဘဲ ကြည့်နိုင်သည်။" },
         { q: "\"နမူနာအလုပ်\" ဆိုတာ ဘာလဲ", a: "ကြော်ငြာပုံစံ မြင်ရအောင် အဖွဲ့က ထည့်ထားသော ကြော်ငြာ ဖြစ်သည်။ အလုပ်အစစ် မဟုတ်ပါ၊ လျှောက်၍မရပါ၊ အလုပ်အစစ်များ ဝင်လာလျှင် ဖယ်ရှားမည်။" },
         { q: "ထိုင်းမှတ်ပုံတင် မရှိဘူး၊ လျှောက်လို့ရလား", a: "ကြော်ငြာရှိ \"လက်ခံသော စာရွက်စာတမ်း\" ကိုကြည့်ပါ။ အချို့အလုပ်များ MOU / ပတ်စပို့ သို့မဟုတ် ပန်းရောင်ကတ် လက်ခံသည်။ အလုပ်ရှင်များသည် တရားဝင် အလုပ်စာရွက်စာတမ်းရှိသူများကိုသာ ခန့်ရမည်။" },
       ],
@@ -174,6 +182,7 @@ export const employerHelp: Record<"th" | "en", HelpGroup[]> = {
         { q: "ใช้บัญชีเดียวทั้งหางานและลงประกาศได้ไหม", a: "ไม่ได้ 1 บัญชีเป็นได้ประเภทเดียว ถ้าอยากหางานด้วย ให้สมัครบัญชีคนหางานด้วยอีเมลอื่น" },
         { q: "\"บัญชีของฉัน\" ใช้ทำอะไร", a: "บันทึกชื่อร้าน อำเภอ ตำบล และปักหมุดที่ตั้งร้านบนแผนที่ไว้ครั้งเดียว ตอนลงประกาศ ข้อมูลจะกรอกให้อัตโนมัติ และยังแก้ในแต่ละประกาศได้" },
         { q: "มีหลายสาขา", a: "บันทึกสาขาหลักไว้ใน \"บัญชีของฉัน\" ตอนลงประกาศของสาขาอื่น แก้ชื่อ (เช่น \"ร้านหมูกระทะ สาขาบ้านแซว\") ตำบล และหมุดในฟอร์มประกาศนั้นได้เลย ข้อมูลในบัญชีไม่เปลี่ยน" },
+        { q: "ใส่รูปโปรไฟล์หรือโลโก้ร้านได้ไหม", a: "ใส่ได้ที่ \"บัญชีของฉัน\" แต่ตอนนี้เห็นเฉพาะคุณ ยังไม่แสดงในประกาศ" },
         { q: "ลืมรหัสผ่าน / เปลี่ยนรหัสผ่าน / เชื่อม Google", a: "ลืมรหัสผ่าน: กด \"ลืมรหัสผ่าน?\" ในหน้าเข้าสู่ระบบ ลิงก์ในอีเมลใช้ได้ 1 ชั่วโมง · เปลี่ยนรหัสผ่านและเชื่อม Google: ที่ \"บัญชีของฉัน\" · ถ้าเข้าด้วย Google ให้เปลี่ยนรหัสผ่านที่บัญชี Google" },
         { q: "ลบบัญชี", a: "แจ้งที่ \"ติดต่อทีมงาน\" เราจะลบบัญชีและข้อมูลให้ภายใน 30 วัน" },
       ],
@@ -186,6 +195,7 @@ export const employerHelp: Record<"th" | "en", HelpGroup[]> = {
         { q: "ควรเลือกแปลภาษาไหน", a: "เลือกภาษาของคนที่อยากรับ รับเฉพาะคนไทย = ไม่ต้องเลือก · รับแรงงานลาว = ลาว · รับแรงงานพม่าที่พูดอังกฤษได้ = พม่า + อังกฤษ แปลฟรีช่วงทดลอง" },
         { q: "ใครเห็นเบอร์โทรในประกาศ", a: "ชื่อผู้ติดต่อและเบอร์โทรในประกาศไม่แสดงบนเว็บ ทีมงานใช้ติดต่อคุณเรื่องประกาศเท่านั้น คนหางานสมัครด้วยเรซูเม่ แล้วคุณโทรกลับเอง ส่วนชื่อร้าน ตำบล และหมุดบนแผนที่ แสดงให้ทุกคนเห็น" },
         { q: "แก้ประกาศหลังส่งแล้ว", a: "ตอนนี้แก้เองไม่ได้ แจ้งที่ \"ติดต่อทีมงาน\" ว่าประกาศไหน แก้อะไร ทีมงานแก้ให้" },
+        { q: "แชร์ประกาศ หรือพิมพ์ QR ติดหน้าร้าน", a: "ประกาศที่ขึ้นว่า \"เปิดรับ\" มีปุ่ม \"แชร์\" ใน \"ประกาศของฉัน\" ส่งลิงก์ทาง LINE, Facebook, WhatsApp หรืออีเมลได้ หรือเลือก \"QR code\" เลือกสี กด \"บันทึกรูป\" แล้วพิมพ์ติดหน้าร้าน คนสแกนแล้วเห็นประกาศทันที เมื่อปิดรับแล้ว ลิงก์และ QR เดิมจะเปิดไม่เจอประกาศ อย่าลืมเอาป้ายออก" },
         { q: "ได้คนแล้ว", a: "กด \"ปิดรับ\" ใน \"ประกาศของฉัน\" ประกาศจะหายจากหน้าเว็บ" },
       ],
     },
@@ -215,6 +225,7 @@ export const employerHelp: Record<"th" | "en", HelpGroup[]> = {
         { q: "Can one account both look for work and post jobs?", a: "No. One account has one type. To look for work too, sign up for a job seeker account with another email." },
         { q: "What is \"My account\" for?", a: "Save your business name, district, sub-district and a pin on the map once. They fill in by themselves when you post, and you can still change them on each listing." },
         { q: "I have more than one branch", a: "Save the main branch in \"My account\". When posting for another branch, change the name (e.g. \"Mookata, Ban Saew branch\"), sub-district and pin on that listing. Your account stays the same." },
+        { q: "Can I add a profile photo or shop logo?", a: "Yes, in \"My account\". For now only you see it; it is not shown on listings." },
         { q: "Forgot or change password / connect Google", a: "Forgot: press \"Forgot password?\" on the sign-in page; the email link works for 1 hour · Change password and connect Google: in \"My account\" · Signed in with Google? Change your password in your Google Account." },
         { q: "Delete my account", a: "Tell us through \"Contact the team\". We delete the account and its data within 30 days." },
       ],
@@ -227,6 +238,7 @@ export const employerHelp: Record<"th" | "en", HelpGroup[]> = {
         { q: "Which languages should I pick?", a: "The languages of the people you want to hire. Thai staff only = none · Lao workers = Lao · Burmese workers who speak English = Burmese + English. Translation is free during the trial." },
         { q: "Who sees the phone number on my listing?", a: "The contact name and phone are not shown on the site; the team uses them only to reach you about the listing. Job seekers apply with a résumé and you call them back. The business name, sub-district and map pin are public." },
         { q: "Change a listing after sending it", a: "You can't edit it yourself yet. Tell us through \"Contact the team\" which listing and what to change, and the team does it." },
+        { q: "Share a listing, or print a QR code for the shop front", a: "Listings marked \"Open\" have a \"Share\" button in \"My listings\". Send the link by LINE, Facebook, WhatsApp or email, or pick \"QR code\", choose a colour, press \"Save picture\" and print it. People scan it and see the listing. Once you close the listing, its link and QR code no longer show it, so take the sign down." },
         { q: "I've hired someone", a: "Press \"Close\" in \"My listings\". The listing comes off the site." },
       ],
     },

@@ -15,13 +15,28 @@ test.describe("Help walk-through demos", () => {
   })
 })
 
+test.describe("Help covers sharing", () => {
+  for (const [who, path, step, q] of [
+    ["job seekers", "/help", "แชร์ให้เพื่อน", "แชร์งานให้เพื่อนยังไง"],
+    ["employers", "/employer/help", "แชร์ประกาศ หรือติด QR หน้าร้าน", "แชร์ประกาศ หรือพิมพ์ QR ติดหน้าร้าน"],
+  ])
+    test(who, async ({ page }) => {
+      await page.goto(path)
+      await page.getByRole("button", { name: new RegExp(step) }).click()
+      await expect(page.locator("[data-mark=share]")).toBeVisible()
+      await expect(page.getByText("สแกนเพื่อดูงานนี้")).toBeVisible()
+      await page.getByText(q, { exact: true }).click()
+      await expect(page.getByText(/เลือก "QR code"/)).toBeVisible()
+    })
+})
+
 test.describe("Help demo player", () => {
   test("the seek line jumps to a step and pauses; the search step types", async ({ page }) => {
     await page.goto("/help")
     const seek = page.getByRole("slider", { name: "เลื่อนเวลา" })
     await seek.fill("13")
     await expect(page.getByRole("button", { name: "เล่น" })).toBeVisible()
-    await expect(page.getByText("0:13 / 0:18")).toBeVisible()
+    await expect(page.getByText("0:13 / 0:22")).toBeVisible()
     await page.getByRole("button", { name: /ค้นหางาน/ }).first().click()
     await expect(page.locator("[data-mark=search]")).toContainText("เสิร์ฟ", { timeout: 5000 })
   })
