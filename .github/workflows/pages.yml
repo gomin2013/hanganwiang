@@ -1,13 +1,17 @@
 name: Pages
 
-# Deploys the landing (web/) to GitHub Pages on every push to main.
+# Deploys to GitHub Pages on every push to main:
+#   /        = the app (.prototype/, data from Supabase)
+#   /post/   = redirect to /employer (the no-login form in web/ is retired: employers sign up). /about = the app's about page
 # Repo settings: Pages -> Source = GitHub Actions. Variables: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY
-# (public by design, RLS allows insert only, so repo variables are fine).
+# (public by design, RLS guards every table, so repo variables are fine).
 
 on:
   push:
     branches: [ main ]
-    paths: [ "web/**", ".github/workflows/pages.yml", "mise.toml" ]
+    paths: [ ".prototype/**", ".github/workflows/pages.yml", "mise.toml" ]
+  schedule:
+    - cron: "23 */3 * * *"   # link previews for jobs published since the last deploy (share-pages.mjs)
   workflow_dispatch:
 
 permissions:
@@ -20,9 +24,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
     steps:
       - uses: actions/checkout@v5
 
@@ -31,19 +32,33 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
 
-      - name: Install
-        run: npm ci
-
-      - name: Build
-        run: npm run build
+      - name: Build app (/)
+        working-directory: .prototype
+        run: npm ci && npm run build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}   # "/hanganwiang", or "" with a custom domain
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
+      # One site: landing inside the app; 404.html = app shell so deep links like /account load.
+      - name: Assemble
+        run: |
+          mkdir -p site
+          cp -r .prototype/dist/. site/
+          mkdir -p site/post && printf '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=../employer"><link rel="canonical" href="../employer"><a href="../employer">หางานเวียง</a>\n' > site/post/index.html
+          cp site/index.html site/404.html
+          for l in th lo my en; do mkdir -p site/$l && cp site/index.html site/$l/index.html; done   # /en/ etc. answer 200, not via 404.html
+          for p in privacy terms sign_in sign_up employer about help contact; do cp site/index.html site/$p.html; done   # 200, not 404: Google OAuth verification checks privacy/terms; shared sign_in/sign_up links get a link preview; Google indexes only 200 pages (public/sitemap.xml)
+
+      - name: Job link previews
+        run: node .prototype/share-pages.mjs site "${{ steps.pages.outputs.base_url }}"
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: web/dist
+          path: site
 
   deploy:
     needs: build

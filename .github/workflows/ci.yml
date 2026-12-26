@@ -27,6 +27,10 @@ jobs:
       - name: Type-check & build
         run: npm run build
 
+      - name: Contact function & MCP login checks
+        working-directory: .
+        run: mise run check:functions
+
   web:
     name: Lint & Build (web)
     runs-on: ubuntu-latest

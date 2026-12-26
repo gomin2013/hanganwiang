@@ -9,9 +9,8 @@ description = "Create local HTTPS cert for APP_HOST (needs `mkcert -install` onc
 run = "./cert.sh"
 
 [tasks.build]
-description = "Install prototype dependencies (.prototype/)"
-dir = ".prototype"
-run = "npm ci"
+description = "Install dependencies (.prototype/ app, mcp/ admin MCP server)"
+run = "npm ci --prefix .prototype && npm ci --prefix mcp"
 
 [tasks.dev]
 description = "Run prototype at https://dev.hanganwiang.com (http://localhost:5173 without cert)"
@@ -32,3 +31,40 @@ run = ["npm ci", "npm run build"]
 description = "Type-check and production build"
 dir = ".prototype"
 run = "npm run build"
+
+[tasks."e2e:install"]
+description = "Install the Playwright browser (Chromium) once"
+dir = ".prototype"
+run = "npx playwright install chromium"
+
+[tasks.e2e]
+description = "Run Playwright E2E specs (.prototype/e2e) against a fake Supabase: no live DB reads or writes"
+dir = ".prototype"
+run = "npx playwright test"
+
+[tasks."e2e:ui"]
+description = "Run Playwright E2E specs in UI mode"
+dir = ".prototype"
+run = "npx playwright test --ui"
+
+[tasks."e2e:report"]
+description = "Open the latest Playwright HTML report"
+dir = ".prototype"
+run = "npx playwright show-report"
+
+[tasks."mcp:login"]
+description = "Sign the admin MCP server in through the browser (needed once when Supabase captcha is on, or after the session expires)"
+run = "fnox exec -- node mcp/login.mjs"
+
+[tasks."check:functions"]
+description = "Tests for the contact Edge Function, the MCP login page and the job link previews (no network)"
+run = "node --test supabase/functions/contact/handler.test.ts mcp/login.test.mjs .prototype/share-pages.test.mjs"
+
+[tasks.admin]
+description = "Create the admin account from fnox ADMIN_USERNAME + ADMIN_PASSWORD (needs DATABASE_URL = Supabase session pooler URL)"
+# Secrets go through env, never argv (ps shows argv): split DATABASE_URL into PG* vars, psql \getenv's the rest.
+# TLS verify-full against Supabase's root CA (supabase/supabase-root-2021-ca.crt, expires 2031); query params in DATABASE_URL are ignored.
+run = '''
+eval "$(python3 -I -c 'import os,shlex,urllib.parse as u;p=u.urlsplit(os.environ["DATABASE_URL"]);print("export "+" ".join(k+"="+shlex.quote(v) for k,v in dict(PGHOST=p.hostname,PGPORT=str(p.port or 5432),PGUSER=u.unquote(p.username),PGPASSWORD=u.unquote(p.password or ""),PGDATABASE=p.path[1:] or "postgres",PGSSLMODE="verify-full",PGSSLROOTCERT="supabase/supabase-root-2021-ca.crt").items()))')"
+psql -X -v ON_ERROR_STOP=1 -f supabase/seed-admin.sql
+'''
