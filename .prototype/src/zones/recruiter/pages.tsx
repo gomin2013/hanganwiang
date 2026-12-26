@@ -299,7 +299,6 @@ const noFee = (
 )
 
 export function PostJobPage() {
-  const { session } = useAuth()
   const { business, loading } = useBusiness()
   const [done, setDone] = useState<null | "form" | "request">(null)
   const [busy, setBusy] = useState(false)
@@ -336,10 +335,11 @@ export function PostJobPage() {
     if (!photo) return
     const langs = new FormData(e.currentTarget).getAll("langs").map(String)
     run(async () => {
-      const path = `${session!.user.id}/${crypto.randomUUID()}.${photo.name.split(".").pop()?.toLowerCase() || "jpg"}`
+      // The database picks the file name: that is the hourly cap (migrations/20261226060000_sign_photo_paths.sql).
+      const { data: path, error } = await supabase!.rpc("new_sign_photo_path", { pdf: photo.type === "application/pdf" })
+      if (error) return { error }
       const up = await supabase!.storage.from("listing-photos").upload(path, photo, { contentType: photo.type })
-      // The hourly photo cap is in the storage policy, so it comes back as a policy error.
-      if (up.error) return { error: { message: up.error.message, code: /row-level security/.test(up.error.message) ? "P0429" : undefined } }
+      if (up.error) return { error: up.error }
       return await supabase!.from("listing_requests").insert({ kind: "photo", photo_path: path, consent: true, langs })
     }, "request")
   }
