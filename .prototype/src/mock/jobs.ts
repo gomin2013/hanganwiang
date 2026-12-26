@@ -41,11 +41,12 @@ export type Job = {
   benefits?: Record<Lang, string>
 }
 
-export type DistrictId = "chiang-saen" | "mae-sai" | "mae-chan" | "mueang-chiang-rai" | "wiang-chiang-rung" | "chiang-khong" | "wiang-chai"
+export type DistrictId = "chiang-saen" | "mae-sai" | "mae-chan" | "mueang-chiang-rai" | "wiang-chai" | "wiang-chiang-rung" | "chiang-khong"
 
 // Districts of Chiang Rai the board covers (listings.district). centre = [lng, lat] the map flies to.
 // subdistricts: [lat, lng] pin centres (no address field yet, see lib/listings.ts). Same names exist in more
-// than one district (เวียง), so they are kept per district.
+// than one district (เวียง), so they are kept per district. Listed in route order: the border towns down to the
+// city, then east to the Mekong.
 export const districts: {
   id: DistrictId
   name: Record<Lang, string>
@@ -104,6 +105,19 @@ export const districts: {
     },
   },
   {
+    id: "wiang-chai",
+    name: { th: "เวียงชัย", lo: "ວຽງໄຊ", my: "ဝီယန်ချိုင်", en: "Wiang Chai" },
+    centre: [99.975, 19.87],
+    zoom: 11.4,
+    subdistricts: {
+      เวียงชัย: [19.881, 99.931],
+      เวียงเหนือ: [19.91, 99.926],
+      เมืองชุม: [19.892, 99.966],
+      ดอนศิลา: [19.825, 100.023],
+      ผางาม: [19.869, 100.043],
+    },
+  },
+  {
     id: "wiang-chiang-rung",
     name: { th: "เวียงเชียงรุ้ง", lo: "ວຽງຊຽງຮຸ້ງ", my: "ဝီယန်ချင်းရုန်း", en: "Wiang Chiang Rung" },
     centre: [100.06, 20.015],
@@ -124,19 +138,6 @@ export const districts: {
       สถาน: [20.214, 100.394],
       ศรีดอนชัย: [20.152, 100.425],
       ห้วยซ้อ: [20.036, 100.289],
-    },
-  },
-  {
-    id: "wiang-chai",
-    name: { th: "เวียงชัย", lo: "ວຽງໄຊ", my: "ဝီယန်ချိုင်", en: "Wiang Chai" },
-    centre: [99.975, 19.87],
-    zoom: 11.4,
-    subdistricts: {
-      เวียงชัย: [19.881, 99.931],
-      เวียงเหนือ: [19.91, 99.926],
-      เมืองชุม: [19.892, 99.966],
-      ดอนศิลา: [19.825, 100.023],
-      ผางาม: [19.869, 100.043],
     },
   },
 ]
