@@ -28,6 +28,7 @@ const subdistricts = {
   "mueang-chiang-rai": ["เวียง", "รอบเวียง", "บ้านดู่", "ริมกก"],
   "wiang-chiang-rung": ["ทุ่งก่อ", "ดงมหาวัน", "ป่าซาง"],
   "chiang-khong": ["เวียง", "สถาน", "ศรีดอนชัย", "ห้วยซ้อ"],
+  "wiang-chai": ["เวียงชัย", "เวียงเหนือ", "เมืองชุม", "ดอนศิลา", "ผางาม"],
 }
 const areas = Object.entries(subdistricts)
   .map(([d, s]) => `${d}: ${s.join(", ")}`)

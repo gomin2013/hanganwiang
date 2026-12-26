@@ -54,7 +54,7 @@ const seeker: Record<Lang, Text> = {
   th: {
     kicker: "เกี่ยวกับหางานเวียง",
     title: "งานใกล้บ้านในเชียงราย อ่านได้ทั้งไทย ลาว พม่า อังกฤษ",
-    intro: "เรารวมประกาศงานจากร้าน ที่พัก สวน และบริษัทในอำเภอเชียงแสน แม่สาย แม่จัน เมืองเชียงราย เวียงเชียงรุ้ง และเชียงของ ให้ค้นง่ายในที่เดียว แทนการเลื่อนหาในกลุ่ม Facebook",
+    intro: "เรารวมประกาศงานจากร้าน ที่พัก สวน และบริษัทในอำเภอเชียงแสน แม่สาย แม่จัน เมืองเชียงราย เวียงเชียงรุ้ง เชียงของ และเวียงชัย ให้ค้นง่ายในที่เดียว แทนการเลื่อนหาในกลุ่ม Facebook",
     cta: "ดูงานทั้งหมด",
     points: [
       ["ฟรีสำหรับคนหางาน", "ไม่ต้องสมัครสมาชิก ไม่มีค่าธรรมเนียม เราไม่เก็บเงินคนหางานทุกกรณี"],
@@ -68,7 +68,7 @@ const seeker: Record<Lang, Text> = {
   lo: {
     kicker: "ກ່ຽວກັບຫາງານວຽງ",
     title: "ວຽກໃກ້ບ້ານໃນຊຽງຣາຍ ອ່ານໄດ້ທັງໄທ ລາວ ມຽນມາ ອັງກິດ",
-    intro: "ພວກເຮົາລວບລວມປະກາດວຽກຈາກຮ້ານ ທີ່ພັກ ສວນ ແລະບໍລິສັດໃນເມືອງຊຽງແສນ ແມ່ສາຍ ແມ່ຈັນ ເມືອງຊຽງຣາຍ ວຽງຊຽງຮຸ້ງ ແລະຊຽງຂອງ ໃຫ້ຊອກງ່າຍໃນບ່ອນດຽວ",
+    intro: "ພວກເຮົາລວບລວມປະກາດວຽກຈາກຮ້ານ ທີ່ພັກ ສວນ ແລະບໍລິສັດໃນເມືອງຊຽງແສນ ແມ່ສາຍ ແມ່ຈັນ ເມືອງຊຽງຣາຍ ວຽງຊຽງຮຸ້ງ ຊຽງຂອງ ແລະວຽງໄຊ ໃຫ້ຊອກງ່າຍໃນບ່ອນດຽວ",
     cta: "ເບິ່ງວຽກທັງໝົດ",
     points: [
       ["ຟຣີສຳລັບຄົນຊອກວຽກ", "ບໍ່ຕ້ອງສະໝັກສະມາຊິກ ບໍ່ມີຄ່າທຳນຽມ ພວກເຮົາບໍ່ເກັບເງິນຄົນຊອກວຽກທຸກກໍລະນີ"],
@@ -82,7 +82,7 @@ const seeker: Record<Lang, Text> = {
   my: {
     kicker: "ဟန်ငန်ဝီယန်း အကြောင်း",
     title: "ချင်းရိုင်ရှိ အိမ်နီးအလုပ်များ၊ ထိုင်း လာအို မြန်မာ အင်္ဂလိပ် ဘာသာဖြင့် ဖတ်နိုင်",
-    intro: "ချင်းဆိန်၊ မဲဆိုင်၊ မယ်ချန်၊ ချင်းရိုင်မြို့၊ ဝီယန်ချင်းရုန်းနှင့် ချင်းခေါင်ရှိ ဆိုင်များ၊ တည်းခိုခန်းများ၊ ခြံများနှင့် ကုမ္ပဏီများ၏ အလုပ်ကြော်ငြာများကို တစ်နေရာတည်းတွင် လွယ်ကူစွာ ရှာနိုင်အောင် စုစည်းထားပါသည်",
+    intro: "ချင်းဆိန်၊ မဲဆိုင်၊ မယ်ချန်၊ ချင်းရိုင်မြို့၊ ဝီယန်ချင်းရုန်း၊ ချင်းခေါင်နှင့် ဝီယန်ချိုင်ရှိ ဆိုင်များ၊ တည်းခိုခန်းများ၊ ခြံများနှင့် ကုမ္ပဏီများ၏ အလုပ်ကြော်ငြာများကို တစ်နေရာတည်းတွင် လွယ်ကူစွာ ရှာနိုင်အောင် စုစည်းထားပါသည်",
     cta: "အလုပ်အားလုံး ကြည့်ရန်",
     points: [
       ["အလုပ်ရှာသူများအတွက် အခမဲ့", "အဖွဲ့ဝင်စာရင်း မလိုပါ၊ အခကြေးငွေ မရှိပါ။ အလုပ်ရှာသူထံမှ မည်သည့်အခါမျှ ငွေမယူပါ"],
@@ -96,7 +96,7 @@ const seeker: Record<Lang, Text> = {
   en: {
     kicker: "About HaNganWiang",
     title: "Jobs near home in Chiang Rai, in Thai, Lao, Burmese and English",
-    intro: "We gather job posts from shops, guesthouses, farms and companies in Chiang Saen, Mae Sai, Mae Chan, Mueang Chiang Rai, Wiang Chiang Rung and Chiang Khong into one place that is easy to search, instead of scrolling Facebook groups.",
+    intro: "We gather job posts from shops, guesthouses, farms and companies in Chiang Saen, Mae Sai, Mae Chan, Mueang Chiang Rai, Wiang Chiang Rung, Chiang Khong and Wiang Chai into one place that is easy to search, instead of scrolling Facebook groups.",
     cta: "See all jobs",
     points: [
       ["Free for job seekers", "No sign-up needed, no fees. We never charge job seekers."],
@@ -134,8 +134,8 @@ export function EmployerAboutPage() {
       kicker={L("เกี่ยวกับหางานเวียง สำหรับนายจ้าง", "About HaNganWiang for employers")}
       title={L("หาคนในพื้นที่ ทั้งคนไทย ลาว พม่า และคนที่อ่านอังกฤษ จากประกาศเดียว", "Reach local Thai, Lao, Burmese and English-reading workers with one listing")}
       intro={L(
-        "ลงประกาศครั้งเดียว ทีมงานตรวจและแปลให้ คนหางานในเชียงแสน แม่สาย แม่จัน เมืองเชียงราย เวียงเชียงรุ้ง และเชียงของ เห็นประกาศในภาษาของตัวเอง แล้วส่งเรซูเม่มาสมัคร",
-        "Post once and the team checks and translates it. Job seekers in Chiang Saen, Mae Sai, Mae Chan, Mueang Chiang Rai, Wiang Chiang Rung and Chiang Khong read it in their own language and apply with a résumé",
+        "ลงประกาศครั้งเดียว ทีมงานตรวจและแปลให้ คนหางานในเชียงแสน แม่สาย แม่จัน เมืองเชียงราย เวียงเชียงรุ้ง เชียงของ และเวียงชัย เห็นประกาศในภาษาของตัวเอง แล้วส่งเรซูเม่มาสมัคร",
+        "Post once and the team checks and translates it. Job seekers in Chiang Saen, Mae Sai, Mae Chan, Mueang Chiang Rai, Wiang Chiang Rung, Chiang Khong and Wiang Chai read it in their own language and apply with a résumé",
       )}
       points={[
         { icon: HandCoins, title: L("ช่วงทดลองลงประกาศฟรี", "Free to post during the trial"), body: L("ไม่มีค่าลงประกาศ ไม่มีค่านายหน้าต่อคนที่จ้าง", "No posting fee and no fee per hire") },
