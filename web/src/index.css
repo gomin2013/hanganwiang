@@ -1,12 +1,12 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource-variable/noto-sans-thai";
 @import "@fontsource-variable/noto-sans-lao";
 @import "@fontsource-variable/noto-sans-myanmar";
 
 /* Same tokens as .prototype: neutral base, one blue accent. */
 @theme {
-  --font-sans: "Geist Variable", "Noto Sans Thai Variable", "Noto Sans Lao Variable", "Noto Sans Myanmar Variable", sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Noto Sans Thai Variable", "Noto Sans Lao Variable", "Noto Sans Myanmar Variable", sans-serif;
   --color-brand: #0b72ff;
   --color-brand-strong: #0054cc;
   --color-brand-soft: #e3f0ff;

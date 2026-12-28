@@ -1,0 +1,40 @@
+import assert from "node:assert/strict"
+import { existsSync, readFileSync } from "node:fs"
+import { test } from "node:test"
+
+import { jobPage, pages, sitePage } from "./share-pages.mjs"
+
+const html = readFileSync(new URL("index.html", import.meta.url), "utf8")
+const job = { code: "b5dKgkLCVQ", sample: false, employer: `"><script>x</script>$&`, job_title: "พนักงาน", job_title_en: "Waiter", detail: "ก\nข", detail_en: null }
+
+test("a job page carries its own title, link and text", () => {
+  const p = jobPage(html, job, "en", "https://x.test/h")
+  assert.match(p, /<title>Waiter · /)
+  assert.match(p, /og:title" content="Waiter · /)
+  assert.match(p, /og:description" content="ก ข"/)
+  assert.match(p, /og:url" content="https:\/\/x\.test\/h\/en\/jobs\/b5dKgkLCVQ"/)
+  assert.match(p, /og:image" content="https:\/\/x\.test\/h\/og\/en\.jpg"/)
+  assert.match(p, /canonical" href="https:\/\/x\.test\/h\/en\/jobs\/b5dKgkLCVQ"/)
+  assert.doesNotMatch(p, /noindex/)
+  assert.match(jobPage(html, { ...job, sample: true }, "th", ""), /noindex/)
+})
+
+test("employer text cannot add markup to the page", () => {
+  const p = jobPage(html, job, "th", "")
+  assert.ok(!p.includes("<script>x"))
+  assert.equal(p.match(/<script/g).length, html.match(/<script/g).length)
+  assert.ok(p.includes("$&#38;"))
+})
+
+test("every public page has its own address, title and an image that exists", () => {
+  const sitemap = readFileSync(new URL("public/sitemap.xml", import.meta.url), "utf8")
+  const listed = [...sitemap.matchAll(/<loc>https:\/\/[^/]+\/hanganwiang\/([^<]*)/g)].map((m) => m[1])
+  assert.deepEqual(Object.keys(pages).sort(), listed.sort())
+  for (const path of listed) {
+    const p = sitePage(html, path, "https://x.test/h")
+    assert.equal(p.match(/og:url" content="([^"]*)/)[1], `https://x.test/h/${path}`)
+    assert.equal(p.match(/og:title" content="([^"]*)/)[1], pages[path][0])
+    const image = p.match(/og:image" content="https:\/\/x\.test\/h\/([^"]*)/)[1]
+    assert.ok(existsSync(new URL(`public/${image}`, import.meta.url)), image)
+  }
+})

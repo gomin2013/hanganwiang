@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "hanganwiang-admin": {
+      "command": "fnox",
+      "args": ["exec", "--", "node", "mcp/server.mjs"]
+    },
+    "supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=xxiuvkmlvwzmuotskced&read_only=true"
+    }
+  }
+}

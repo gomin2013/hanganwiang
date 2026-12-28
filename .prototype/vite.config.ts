@@ -11,6 +11,8 @@ const cert = host && path.resolve(__dirname, `../keys/${host}.pem`)
 const https = key && cert && fs.existsSync(key) && fs.existsSync(cert)
 
 export default defineConfig({
+  // GitHub Pages: /<repo>/ (or / with a custom domain). Set by .github/workflows/pages.yml.
+  base: process.env.BASE_PATH ? `${process.env.BASE_PATH}/` : '/',
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': path.resolve(__dirname, './src') } },
   server: https

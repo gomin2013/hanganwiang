@@ -29,7 +29,13 @@ export default function App() {
           <p>
             © 2026 หางานเวียง · {t("place")}
           </p>
-          <p>{t("privacy")}</p>
+          <p>
+            {t("privacy")}{" "}
+            {/* Full PDPA notice lives in the app (Thai). */}
+            <a href="../privacy" className="underline underline-offset-4 hover:text-ink">
+              นโยบายความเป็นส่วนตัว
+            </a>
+          </p>
           {lang !== "th" && <p>{t("aiNote")}</p>}
         </div>
       </footer>
@@ -41,9 +47,7 @@ type T = (k: Key) => string
 
 function Mark() {
   return (
-    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand text-base font-semibold text-white">
-      ห
-    </span>
+    <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" aria-hidden className="size-9 shrink-0 rounded-[22.5%]" />
   )
 }
 
@@ -51,7 +55,7 @@ function Header({ lang, setLang, t }: { lang: Lang; setLang: (l: Lang) => void; 
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
-        <a href="#top" className="flex min-w-0 items-center gap-2.5">
+        <a href="../" className="flex min-w-0 items-center gap-2.5">
           <Mark />
           <span className="grid min-w-0 leading-tight">
             <span className="font-semibold">หางานเวียง</span>
@@ -109,14 +113,14 @@ function Hero({ t }: { t: T }) {
         </div>
       </div>
 
-      {/* One sample post shown in all three scripts: the product in a glance. */}
+      {/* One sample post shown in all four languages: the product in a glance. */}
       <figure aria-label={t("sample")} className="relative mx-auto w-full max-w-sm">
-        {(["th", "lo", "my"] as const).map((l, i) => (
+        {(["th", "lo", "my", "en"] as const).map((l, i) => (
           <div
             key={l}
             lang={l}
             className="rounded-xl border border-line bg-white p-4 shadow-[0_8px_24px_-12px_rgb(15_23_42/0.18)]"
-            style={{ marginLeft: `${i * 1.25}rem`, marginTop: i ? "-0.75rem" : 0, position: "relative", zIndex: 3 - i }}
+            style={{ marginLeft: `${i * 1.25}rem`, marginTop: i ? "-0.75rem" : 0, position: "relative", zIndex: 4 - i }}
           >
             <div className="flex items-center justify-between gap-3">
               <span className="font-semibold">{samples[l].title}</span>

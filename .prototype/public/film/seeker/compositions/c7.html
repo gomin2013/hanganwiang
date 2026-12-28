@@ -1,0 +1,114 @@
+<template>
+  <style>
+@font-face{font-family:'Noto Sans Thai';src:url('assets/fonts/noto-thai.woff2');font-weight:100 900}
+@font-face{font-family:'Noto Sans Lao';src:url('assets/fonts/noto-lao.woff2');font-weight:100 900}
+@font-face{font-family:'Noto Sans Myanmar';src:url('assets/fonts/noto-my.woff2');font-weight:100 900}
+@font-face{font-family:'Jakarta';src:url('assets/fonts/jakarta.woff2');font-weight:200 800}
+.ground{position:absolute;inset:0;background:#eaf3ff}
+.ground .strip{position:absolute;right:0;top:0;width:1000px;height:1080px;background:url('assets/img/town.webp') center 58%/cover no-repeat}
+.ground .strip::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#eaf3ff 0%,rgba(234,243,255,.6) 35%,rgba(234,243,255,.15) 70%)}
+#root{position:absolute;inset:0;overflow:hidden;font-family:'Jakarta','Noto Sans Thai','Noto Sans Lao','Noto Sans Myanmar',sans-serif;color:#0a2a5e}
+.town{position:absolute;inset:0;background:url('assets/img/town.webp') center 38%/cover no-repeat}
+.card{position:absolute;left:1100px;top:110px;width:740px;height:840px;border-radius:48px;background:#0b1b33;padding:10px;box-shadow:0 24px 60px rgba(4,40,110,.28)}
+.screen{position:relative;width:720px;height:820px;border-radius:38px;overflow:hidden;background:#f7f9fc}
+.cam{position:absolute;left:0;top:0;width:720px;height:820px;transform-origin:0 0}
+.layer{position:absolute;inset:0}
+.bar{position:absolute;left:0;right:0;top:0;height:104px;background:#fff;border-bottom:2px solid #e8edf5;display:flex;align-items:center;gap:16px;padding:0 30px;z-index:5}
+.bar img{width:60px;height:60px;border-radius:16px}
+.bar b{font-family:'Jakarta','Noto Sans Thai';font-weight:800;font-size:36px;color:#0054cc}
+.bar .sp{flex:1}
+.body{position:absolute;left:0;right:0;top:104px;bottom:0;padding:26px 30px}
+.chips{display:flex;gap:14px;flex-wrap:wrap}
+.chip{font-weight:700;font-size:30px;padding:10px 26px;border-radius:999px;background:#fff;color:#0a2a5e;border:2px solid #dbe4f0}
+.chip.on{background:#0b72ff;color:#fff;border-color:#0b72ff}
+.job{position:relative;background:#fff;border:2px solid #e3e9f2;border-radius:24px;padding:22px 26px;margin-top:18px;overflow:hidden}
+.job h4{font-weight:800;font-size:36px;line-height:1.3}
+.job p{font-weight:500;font-size:26px;color:#51627e;margin-top:4px}
+.job .row{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.job .pay{font-weight:800;font-size:32px;color:#0054cc}
+.tag{font-weight:700;font-size:24px;padding:4px 16px;border-radius:10px}
+.t-daily{background:#fef3c7;color:#78350f} .t-part{background:#ede9fe;color:#4c1d95} .t-full{background:#e3f0ff;color:#0054cc}
+.kv{display:flex;justify-content:space-between;align-items:center;background:#fff;border:2px solid #e3e9f2;border-radius:20px;padding:18px 24px;margin-top:16px;font-size:28px;font-weight:600;color:#51627e}
+.kv b{font-weight:800;font-size:32px;color:#0a2a5e}
+.btn{text-align:center;font-weight:800;font-size:36px;color:#fff;background:#0b72ff;border-radius:22px;padding:22px 0;box-shadow:0 14px 30px rgba(11,114,255,.35)}
+.btn.ok{background:#059669;box-shadow:0 14px 30px rgba(5,150,105,.35)}
+.toast{position:absolute;left:30px;right:30px;top:124px;z-index:8;border-radius:20px;padding:18px 24px;font-weight:700;font-size:28px;color:#065f46;background:#d1fae5;border:2px solid #10b981;box-shadow:0 16px 36px rgba(4,40,110,.2);opacity:0}
+.tap{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,255,255,.75);border:4px solid #0b72ff;box-shadow:0 8px 20px rgba(4,40,110,.3);opacity:0;z-index:20}
+.ring{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:4px solid #0b72ff;opacity:0;z-index:19}
+.hl{box-shadow:0 0 0 0 rgba(11,114,255,0)}
+
+.ch-n{position:absolute;left:120px;top:150px;font-family:'Jakarta';font-weight:800;font-size:56px;color:#0b72ff}
+.ch-t{position:absolute;left:120px;top:230px;width:900px;font-family:'Jakarta','Noto Sans Thai';font-weight:800;font-size:92px;line-height:1.2;color:#0054cc}
+.pts{position:absolute;left:120px;top:400px;width:900px}
+.pts div{display:flex;align-items:center;gap:20px;font-family:'Jakarta','Noto Sans Thai';font-weight:700;font-size:46px;line-height:1.3;margin-bottom:22px;opacity:0}
+.pts i{flex:none;width:44px;height:44px;border-radius:50%;background:#0b72ff;color:#fff;font-style:normal;font-size:28px;text-align:center;line-height:44px}
+
+#c7-dot{position:absolute;right:-8px;top:-6px;min-width:30px;height:30px;border-radius:999px;background:#ef4444;color:#fff;font-style:normal;font-weight:800;font-size:20px;text-align:center;line-height:30px;transform:scale(0)}
+#c7-panel{position:absolute;left:30px;right:30px;top:120px;z-index:7;background:#fff;border-radius:24px;box-shadow:0 24px 60px rgba(4,40,110,.3);padding:22px;transform-origin:90% 0;opacity:0}
+#c7-panel h5{font-weight:800;font-size:30px;color:#51627e}
+.nt{margin-top:12px;border-radius:18px;padding:16px 20px;background:#f7f9fc}
+#c7-n0{background:#e3f0ff}
+.nt b{font-weight:800;font-size:36px;color:#0054cc} .nt p{font-weight:600;font-size:27px;line-height:1.4} .nt small{display:block;font-weight:500;font-size:22px;color:#51627e;margin-top:6px}
+#c7-call{position:absolute;left:150px;right:150px;bottom:40px;z-index:9;text-align:center;background:#059669;border-radius:30px;padding:26px 0 20px;box-shadow:0 20px 50px rgba(5,150,105,.45);opacity:0}
+#c7-call p{font-weight:800;font-size:34px;color:#fff;margin-top:8px}
+.app{display:flex;justify-content:space-between;align-items:center;background:#fff;border:2px solid #e3e9f2;border-radius:20px;padding:20px 24px;margin-top:18px}
+.app b{font-weight:800;font-size:34px} .app p{font-weight:500;font-size:24px;color:#51627e;margin-top:4px}
+.st{font-weight:700;font-size:24px;border-radius:10px;padding:6px 16px;background:#eef2f8;color:#33507e}
+</style>
+  <div id="root" data-composition-id="c7" data-width="1920" data-height="1080">
+    <div class="ground"><div class="strip"></div></div>
+    <div class="card" id="c7-card"><div class="screen"><div class="cam" id="c7-cam">
+      <div class="bar"><img src="assets/img/logo.webp" alt=""><b>หางานเวียง</b><span class="sp"></span><span id="c7-bell" style="position:relative;display:block;width:48px;height:48px"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0a2a5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="c7-dot">1</i></span></div>
+      <div class="layer" id="c7-a"><div class="body">
+        <h3 style="font-weight:800;font-size:42px">สมัครแล้ว</h3>
+        <div class="app"><div><b>พนักงานเสิร์ฟ</b><p>ร้านกาแฟริมโขง · เชียงแสน</p></div><span class="st" id="c7-st">ส่งแล้ว</span></div>
+        <div class="app"><div><b>เก็บลำไย</b><p>สวนลำไย · เชียงแสน</p></div><span class="st">ส่งแล้ว</span></div>
+      </div></div>
+      <div id="c7-panel" data-layout-allow-overlap><h5>การแจ้งเตือน</h5>
+        <div class="nt" id="c7-n0"><b>นายจ้างสนใจคุณ</b><p>รอนายจ้างโทรติดต่อได้เลย</p><small>พนักงานเสิร์ฟ · ร้านกาแฟริมโขง</small></div>
+        <div class="nt" id="c7-n1"><p>นายจ้างเปิดดูใบสมัครของคุณแล้ว</p><small>พนักงานเสิร์ฟ · ร้านกาแฟริมโขง</small></div>
+        <div class="nt" id="c7-n2"><p>ครั้งนี้ยังไม่ได้รับเลือก ลองสมัครงานอื่นต่อได้เลย</p><small>เก็บลำไย · สวนลำไย</small></div>
+      </div>
+      <div id="c7-call" data-layout-allow-overlap><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><p>สายเรียกเข้า…</p></div>
+      <div class="layer" id="c7-b" style="opacity:0"><div class="body">
+        <div class="job" style="margin:0"><h4 style="font-size:42px">ขนของลงร้าน</h4><p>ร้านวัสดุก่อสร้าง · แม่จัน</p><div class="row"><span class="tag t-daily">รายวัน</span><span class="pay">380 /วัน</span></div></div>
+        <div style="position:absolute;left:30px;right:30px;top:420px"><div class="btn" id="c7-btn">ส่งเรซูเม่สมัคร</div><div class="btn ok" id="c7-done" style="position:absolute;left:0;right:0;top:0;opacity:0">✓ สมัครแล้ว</div></div>
+      </div></div>
+      <div class="tap" id="c7-tap1" style="left:666px;top:52px"></div><div class="ring" id="c7-ring1" style="left:666px;top:52px"></div><div class="tap" id="c7-tap2" style="left:360px;top:560px"></div><div class="ring" id="c7-ring2" style="left:360px;top:560px"></div>
+    </div></div></div>
+<div class="ch-n" id="c7-chn">07</div><h2 class="ch-t" id="c7-cht">แจ้งเตือน</h2><div class="pts"><div id="c7-pt0"><i>✓</i>นายจ้างเปิดดู หรือสนใจ</div><div id="c7-pt1"><i>✓</i>แจ้งเตือนที่รูปกระดิ่ง</div><div id="c7-pt2"><i>✓</i>เตรียมรับโทรศัพท์</div><div id="c7-pt3"><i>✓</i>สมัครงานอื่นต่อได้ทันที</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#c7-tap1", {"opacity": 0, "x": -306, "y": 648}, {"opacity": 1, "x": 0, "y": 0, "duration": 0.42, "ease": "power3.out", "immediateRender": false}, 3.97);
+    tl.to("#c7-tap1", {"scale": 0.82, "duration": 0.08, "yoyo": true, "repeat": 1}, 4.45);
+    tl.fromTo("#c7-ring1", {"opacity": 0.8, "scale": 0.6}, {"opacity": 0, "scale": 2.2, "duration": 0.45, "ease": "power2.out", "immediateRender": false}, 4.45);
+    tl.to("#c7-tap1", {"opacity": 0, "duration": 0.2}, 4.8);
+    tl.fromTo("#c7-tap2", {"opacity": 0, "x": 0, "y": 340}, {"opacity": 1, "x": 0, "y": 0, "duration": 0.42, "ease": "power3.out", "immediateRender": false}, 10.92);
+    tl.to("#c7-tap2", {"scale": 0.82, "duration": 0.08, "yoyo": true, "repeat": 1}, 11.4);
+    tl.fromTo("#c7-ring2", {"opacity": 0.8, "scale": 0.6}, {"opacity": 0, "scale": 2.2, "duration": 0.45, "ease": "power2.out", "immediateRender": false}, 11.4);
+    tl.to("#c7-tap2", {"opacity": 0, "duration": 0.2}, 11.75);
+    tl.fromTo("#c7-card", {"scale": 1.04, "filter": "blur(6px)"}, {"scale": 1, "filter": "blur(0px)", "duration": 0.3, "ease": "expo.out"}, 0.0);
+    tl.set("#c7-st", {"textContent": "นายจ้างดูแล้ว"}, 1.0);
+    tl.fromTo("#c7-st", {"boxShadow": "0 0 0 0px rgba(11,114,255,0)"}, {"boxShadow": "0 0 0 8px rgba(11,114,255,.35)", "duration": 0.25, "yoyo": true, "repeat": 1, "immediateRender": false}, 1.0);
+    tl.fromTo("#c7-dot", {"scale": 0}, {"scale": 1, "duration": 0.3, "ease": "back.out(3)", "immediateRender": false}, 2.91);
+    tl.fromTo("#c7-bell", {"rotation": 0}, {"keyframes": [{"rotation": -18}, {"rotation": 14}, {"rotation": -8}, {"rotation": 0}], "duration": 0.6, "ease": "power1.inOut", "immediateRender": false}, 2.91);
+    tl.fromTo("#c7-panel", {"opacity": 0, "scale": 0.85, "y": -20}, {"opacity": 1, "scale": 1, "y": 0, "duration": 0.35, "ease": "expo.out", "immediateRender": false}, 4.55);
+    tl.fromTo("#c7-n0", {"boxShadow": "0 0 0 0px rgba(11,114,255,0)"}, {"boxShadow": "0 0 0 8px rgba(11,114,255,.35)", "duration": 0.25, "yoyo": true, "repeat": 1, "immediateRender": false}, 5.54);
+    tl.fromTo("#c7-call", {"opacity": 0, "y": 80}, {"opacity": 1, "y": 0, "duration": 0.35, "ease": "expo.out", "immediateRender": false}, 7.38);
+    tl.fromTo("#c7-call svg", {"rotation": 0}, {"keyframes": [{"rotation": -14}, {"rotation": 14}, {"rotation": -14}, {"rotation": 14}, {"rotation": 0}], "duration": 0.8, "immediateRender": false}, 7.6);
+    tl.to("#c7-call", {"opacity": 0, "y": 80, "duration": 0.3}, 8.75);
+    tl.fromTo("#c7-n2", {"boxShadow": "0 0 0 0px rgba(11,114,255,0)"}, {"boxShadow": "0 0 0 8px rgba(11,114,255,.35)", "duration": 0.25, "yoyo": true, "repeat": 1, "immediateRender": false}, 8.9);
+    tl.to(["#c7-panel", "#c7-a"], {"opacity": 0, "duration": 0.2}, 10.4);
+    tl.fromTo("#c7-b", {"opacity": 0, "x": 80}, {"opacity": 1, "x": 0, "duration": 0.35, "ease": "expo.out", "immediateRender": false}, 10.55);
+    tl.to("#c7-btn", {"opacity": 0, "duration": 0.1}, 11.48);
+    tl.fromTo("#c7-done", {"opacity": 0, "scale": 0.6}, {"opacity": 1, "scale": 1, "duration": 0.35, "ease": "back.out(1.7)", "immediateRender": false}, 11.48);
+    tl.fromTo("#c7-chn", {"opacity": 0, "y": 20}, {"opacity": 1, "y": 0, "duration": 0.4, "ease": "expo.out"}, 0.05);
+    tl.fromTo("#c7-cht", {"opacity": 0, "filter": "blur(10px)"}, {"opacity": 1, "filter": "blur(0px)", "duration": 0.35, "ease": "power4.out"}, 0.12);
+    tl.fromTo("#c7-pt0", {"opacity": 0, "x": -30}, {"opacity": 1, "x": 0, "duration": 0.35, "ease": "expo.out", "immediateRender": false}, 0.22);
+    tl.fromTo("#c7-pt1", {"opacity": 0, "x": -30}, {"opacity": 1, "x": 0, "duration": 0.35, "ease": "expo.out", "immediateRender": false}, 2.91);
+    tl.fromTo("#c7-pt2", {"opacity": 0, "x": -30}, {"opacity": 1, "x": 0, "duration": 0.35, "ease": "expo.out", "immediateRender": false}, 7.38);
+    tl.fromTo("#c7-pt3", {"opacity": 0, "x": -30}, {"opacity": 1, "x": 0, "duration": 0.35, "ease": "expo.out", "immediateRender": false}, 10.55);
+    window.__timelines["c7"] = tl;
+  </script>
+</template>

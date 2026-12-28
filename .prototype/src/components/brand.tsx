@@ -9,23 +9,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { langs } from "@/lib/i18n"
+import { useEffect } from "react"
+import { useLocation } from "react-router"
+
+import { useAuth } from "@/lib/auth"
+import { langs, type Lang } from "@/lib/i18n"
 import { usePrefs } from "@/lib/prefs"
+import { useSpokenLangs } from "@/lib/resumes"
 import { cn } from "@/lib/utils"
 
-// Placeholder mark until a real logo exists: the Thai letter ห in a rounded square.
+// App icon (pin + briefcase over the Mekong), same art as the Facebook profile picture.
 export function BrandMark({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-[15px] font-semibold leading-none text-primary-foreground",
-        className,
-      )}
-    >
-      ห
-    </span>
-  )
+  return <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" aria-hidden className={cn("size-8 shrink-0 rounded-[22.5%]", className)} />
 }
 
 export function BrandLockup({ sub }: { sub?: string }) {
@@ -44,9 +39,19 @@ export function BrandLockup({ sub }: { sub?: string }) {
 export function PrefsMenu({ align = "end" }: { align?: "start" | "end" }) {
   const { lang, setLang, theme, setTheme, t } = usePrefs()
   const current = langs.find((l) => l.id === lang)!
+  // A job seeker sees only the languages on their résumé; with one, the page stays in it and the menu goes.
+  // Employer and team pages (and employer / admin accounts anywhere) are Thai or English only (L in lib/locale).
+  const { role } = useAuth()
+  const staff = /^\/(employer|admin)(\/|$)/.test(useLocation().pathname) || role === "recruiter" || role === "admin"
+  const spoken: Lang[] | null = useSpokenLangs() ?? (staff ? ["th", "en"] : null)
+  const shown = spoken?.length ? langs.filter((l) => spoken.includes(l.id)) : langs
+  const only = shown.length === 1 ? shown[0].id : null
+  useEffect(() => {
+    if (spoken?.length && !spoken.includes(lang)) setLang(spoken[0])
+  }, [spoken, lang, setLang])
   return (
     <div className="flex items-center gap-1">
-      <DropdownMenu>
+      {!only && <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="sm" className="gap-1.5" aria-label={t("language")}>
             <Languages className="size-4" />
@@ -56,14 +61,14 @@ export function PrefsMenu({ align = "end" }: { align?: "start" | "end" }) {
         <DropdownMenuContent align={align} className="w-44">
           <DropdownMenuLabel>{t("language")}</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {langs.map((l) => (
+          {shown.map((l) => (
             <DropdownMenuItem key={l.id} onSelect={() => setLang(l.id)}>
               <span className="flex-1">{l.label}</span>
               {l.id === lang && <Check className="size-4" />}
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
-      </DropdownMenu>
+      </DropdownMenu>}
       <Button
         variant="ghost"
         size="icon-sm"

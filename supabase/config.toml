@@ -1,0 +1,6 @@
+# Only what `supabase functions deploy` needs; everything else is set in the dashboard (README.md).
+project_id = "xxiuvkmlvwzmuotskced"
+
+# Guests call it with the publishable key, which is not a JWT. The Turnstile token is the gate.
+[functions.contact]
+verify_jwt = false
