@@ -34,7 +34,7 @@ const providerNames = ["Supabase", "GitHub Pages", "Cloudflare Web Analytics", "
 const text: Record<Lang, Text> = {
   th: {
     title: "นโยบายความเป็นส่วนตัว",
-    meta: "หางานเวียง (โครงการทดลอง จ.เชียงราย) · ปรับปรุงล่าสุด 28 ธันวาคม 2569",
+    meta: "หางานเวียง (โครงการทดลอง จ.เชียงราย · เชียงใหม่) · ปรับปรุงล่าสุด 28 ธันวาคม 2569",
     intro:
       "หางานเวียงเป็นกระดานประกาศงาน: นายจ้างลงประกาศ คนหางานส่งเรซูเม่สมัคร แล้วนายจ้างโทรกลับเอง เราเก็บข้อมูลเท่าที่ต้องใช้เพื่อให้เว็บทำงาน ไม่ขายข้อมูล ไม่ใช้โฆษณา และไม่มีคุกกี้ติดตาม",
     dataTitle: "ข้อมูลที่เก็บ และใครเห็น",
@@ -79,7 +79,7 @@ const text: Record<Lang, Text> = {
   },
   en: {
     title: "Privacy policy",
-    meta: "HaNganWiang (trial project, Chiang Rai) · Last updated 28 December 2026",
+    meta: "HaNganWiang (trial project, Chiang Rai · Chiang Mai) · Last updated 28 December 2026",
     note: "Translated for convenience. If this differs from the Thai version, the Thai version applies.",
     intro:
       "HaNganWiang is a job board: employers post jobs, job seekers apply with a résumé, and employers call them back. We keep only the data the site needs to work. We don't sell data, show ads or use tracking cookies.",

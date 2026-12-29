@@ -62,7 +62,7 @@ export function LocationFields({ defaults, idPrefix = "" }: { defaults?: Partial
   const subs = Object.keys(d?.subdistricts ?? {})
   // The chosen area (sub-district, else district, else the whole province). The map opens on the pin if there is one.
   const area = !d
-    ? { lat: 20.1, lng: 100.05, zoom: 8.5 }
+    ? { lat: 19.55, lng: 99.65, zoom: 7.6 }
     : Object.hasOwn(d.subdistricts, sub)
       ? { lat: d.subdistricts[sub][0], lng: d.subdistricts[sub][1], zoom: 13 }
       : { lat: d.centre[1], lng: d.centre[0], zoom: d.zoom }

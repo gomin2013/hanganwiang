@@ -26,7 +26,7 @@ const text: Record<Lang, Text> = {
       {
         title: "หางานเวียงคืออะไร",
         items: [
-          "กระดานประกาศงานใน จ.เชียงราย นายจ้างลงประกาศ คนหางานส่งเรซูเม่สมัคร นายจ้างโทรกลับและตกลงกันเอง",
+          "กระดานประกาศงานใน จ.เชียงราย และ จ.เชียงใหม่ นายจ้างลงประกาศ คนหางานส่งเรซูเม่สมัคร นายจ้างโทรกลับและตกลงกันเอง",
           "เราไม่ใช่บริษัทจัดหางาน ไม่คัดเลือก ไม่จับคู่ ไม่รับสมัครงานแทนนายจ้าง และไม่เป็นคู่สัญญาการจ้างงาน",
           "ช่วงทดลองใช้ฟรีทุกอย่าง ถ้าจะมีบริการที่เสียเงิน จะแจ้งราคาให้ชัดก่อนเสมอ",
         ],
@@ -78,7 +78,7 @@ const text: Record<Lang, Text> = {
       {
         title: "What HaNganWiang is",
         items: [
-          "A job board for Chiang Rai province. Employers post jobs, job seekers apply with a résumé, and employers call them back and agree terms themselves.",
+          "A job board for Chiang Rai and Chiang Mai provinces. Employers post jobs, job seekers apply with a résumé, and employers call them back and agree terms themselves.",
           "We are not a recruitment agency. We don't select, match or recruit for employers, and we are not a party to any employment contract.",
           "Everything is free during the trial. If a paid service comes later, we will always show the price clearly first.",
         ],

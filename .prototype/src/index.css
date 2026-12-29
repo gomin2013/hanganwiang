@@ -172,3 +172,14 @@
 .maplibregl-marker:has(.pin-active) {
   z-index: 10;
 }
+
+/* iOS Safari zooms the page when a text field under 16px gets focus (search boxes, forms).
+   Touch screens get 16px text fields instead; unlayered, so it beats text-sm / text-xs utilities.
+   Not maximum-scale=1 in the viewport tag: that also blocks pinch-zoom on Android. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}

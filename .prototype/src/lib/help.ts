@@ -4,11 +4,13 @@
 import type { Lang } from "@/lib/i18n"
 
 export type QA = { q: string; a: string }
-export type HelpGroup = { title: string; items: QA[] }
+export type HelpTopic = "account" | "resume" | "search" | "safety" | "posting" | "applicants" | "rules"
+export type HelpGroup = { id: HelpTopic; title: string; items: QA[] }
 
 export const candidateHelp: Record<Lang, HelpGroup[]> = {
   th: [
     {
+      id: "account",
       title: "บัญชีและการเข้าสู่ระบบ",
       items: [
         { q: "ต้องสมัครสมาชิกไหม", a: "ดูและแชร์งานได้เลยโดยไม่ต้องมีบัญชี ถ้าจะบันทึกงานที่สนใจ ต้องเข้าสู่ระบบ (งานที่บันทึกเก็บไว้ในเครื่องนี้) ถ้าจะสมัครงาน ต้องมีเรซูเม่ที่ทีมงานตรวจแล้วด้วย" },
@@ -21,17 +23,19 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       ],
     },
     {
+      id: "resume",
       title: "เรซูเม่และการสมัครงาน",
       items: [
         { q: "ทำเรซูเม่ยังไง", a: "ไปที่เมนู \"เรซูเม่\" กรอกเอง หรือเล่าเรื่องตัวเองสั้นๆ ภาษาไหนก็ได้ ให้ทีมงานเรียบเรียงเป็นภาษาไทยให้ (ภายใน 1 วันทำการ) แล้วคุณเลือกใช้หรือไม่ก็ได้ ไม่ต้องใส่รูป" },
         { q: "ทำไมต้องรอทีมงานตรวจเรซูเม่", a: "เพื่อให้นายจ้างได้ข้อมูลที่อ่านรู้เรื่องและไม่มีอะไรผิดกฎ ทีมงานตรวจภายใน 1 วันทำการ ถ้าต้องแก้ จะบอกว่าแก้ตรงไหน แก้แล้วบันทึกใหม่ได้เลย" },
-        { q: "ใครเห็นเรซูเม่และเบอร์โทรของฉัน", a: "ยังไม่เผยแพร่ = เห็นแค่คุณกับทีมงาน · กดเผยแพร่ = นายจ้างที่เข้าสู่ระบบค้นเจอและโทรหาได้ · กดสมัครงาน = นายจ้างของงานนั้นเห็น · เพศ อายุ และสัญชาติ แสดงเมื่อคุณติ๊กให้แสดงเท่านั้น หยุดเผยแพร่หรือลบเรซูเม่ได้ทุกเมื่อ" },
+        { q: "ใครเห็นเรซูเม่และเบอร์โทรของฉัน", a: "ยังไม่เผยแพร่ = เห็นแค่คุณกับทีมงาน · กดเผยแพร่ = นายจ้างที่เข้าสู่ระบบค้นเจอ และติดต่อทางเบอร์โทร LINE หรือ Messenger ที่คุณใส่ไว้ · กดสมัครงาน = นายจ้างของงานนั้นเห็น · เพศ อายุ และสัญชาติ แสดงเมื่อคุณติ๊กให้แสดงเท่านั้น หยุดเผยแพร่หรือลบเรซูเม่ได้ทุกเมื่อ" },
         { q: "ไม่อยากให้ที่ทำงานปัจจุบันเห็นเรซูเม่ ทำยังไง", a: "ไปที่เมนู \"เรซูเม่\" ช่อง \"ซ่อนจากนายจ้างปัจจุบัน\" ใส่ชื่อร้านหรือเบอร์โทรของร้าน บรรทัดละ 1 ราย แล้วกดบันทึก ร้านนั้นจะไม่เห็นคุณในหน้าหาคน ใส่ทั้งชื่อและเบอร์จะแม่นกว่า เพราะถ้าร้านใช้ชื่อและเบอร์อื่น ระบบจะจับไม่ได้ และถ้าคุณสมัครงานของร้านนั้น ร้านจะเห็นเรซูเม่" },
         { q: "อายุเท่าไหร่ถึงสมัครได้", a: "15 ปีขึ้นไป ตามกฎหมายแรงงาน" },
-        { q: "สมัครแล้วจะเป็นยังไงต่อ", a: "นายจ้างจะโทรกลับทางเบอร์ในเรซูเม่ ดูได้ที่เมนู \"สมัครแล้ว\" ว่านายจ้างดูแล้ว สนใจ หรือยังไม่เหมาะ และมีแจ้งเตือนที่รูปกระดิ่ง ถ้าเปลี่ยนใจ กด \"ยกเลิกการสมัคร\" ได้" },
+        { q: "สมัครแล้วจะเป็นยังไงต่อ", a: "นายจ้างจะติดต่อกลับทางเบอร์โทร LINE หรือ Messenger ในเรซูเม่ ดูได้ที่เมนู \"สมัครแล้ว\" ว่านายจ้างดูแล้ว สนใจ หรือยังไม่เหมาะ และมีแจ้งเตือนที่รูปกระดิ่ง ถ้าเปลี่ยนใจ กด \"ยกเลิกการสมัคร\" ได้" },
       ],
     },
     {
+      id: "search",
       title: "ค้นหางาน",
       items: [
         { q: "อ่านเป็นภาษาลาวหรือพม่าได้ไหม", a: "ได้ เปลี่ยนภาษาที่ปุ่มภาษามุมขวาบน ประกาศแปลเป็นลาว พม่า หรืออังกฤษโดยทีมงาน ตามที่นายจ้างเลือก ประกาศที่ไม่ได้แปลจะแสดงเป็นภาษาไทย" },
@@ -42,6 +46,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       ],
     },
     {
+      id: "safety",
       title: "ความปลอดภัย",
       items: [
         { q: "ต้องจ่ายเงินไหม", a: "ไม่ต้อง หางานเวียงไม่เก็บเงินคนหางานทุกกรณี ถ้าใครขอให้โอนเงินค่าสมัคร ค่าชุด หรือค่ามัดจำ เพื่อแลกกับงาน ให้แจ้งเราทันที" },
@@ -51,6 +56,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
   ],
   en: [
     {
+      id: "account",
       title: "Account and sign-in",
       items: [
         { q: "Do I need an account?", a: "You can browse and share jobs without one. To save jobs, log in (saved jobs stay on this device). To apply, you also need a résumé the team has checked." },
@@ -63,17 +69,19 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       ],
     },
     {
+      id: "resume",
       title: "Résumé and applying",
       items: [
         { q: "How do I make a résumé?", a: "Go to \"Résumé\". Fill it in yourself, or tell us about yourself briefly in any language and the team writes it up in Thai (within 1 working day). You choose whether to use it. No photo needed." },
         { q: "Why does the team check my résumé?", a: "So employers get something clear and within the rules. We check within 1 working day. If something needs changing we say what; fix it and save again." },
-        { q: "Who sees my résumé and phone number?", a: "Not published = only you and the team · Published = signed-in employers can find you and call · Applied = the employer of that job sees it · Gender, age and nationality show only if you tick the box. Unpublish or delete your résumé at any time." },
+        { q: "Who sees my résumé and phone number?", a: "Not published = only you and the team · Published = signed-in employers can find you and reach you by the phone, LINE or Messenger you entered · Applied = the employer of that job sees it · Gender, age and nationality show only if you tick the box. Unpublish or delete your résumé at any time." },
         { q: "How do I hide my résumé from my current employer?", a: "Open Résumé, find \"Hide from my current employer\", enter the business name or its phone number, one per line, and save. That employer will not see you in Find people. Enter both the name and the phone to be safer: we cannot recognise a business that uses another name and phone. If you apply to that employer's job, they will see your résumé." },
         { q: "How old do I need to be?", a: "15 or older, as Thai labour law requires." },
-        { q: "What happens after I apply?", a: "The employer calls you on the number in your résumé. Under \"Applied\" you see whether they viewed it, are interested or it's not a fit, and the bell shows notifications. Changed your mind? Press \"Withdraw\"." },
+        { q: "What happens after I apply?", a: "The employer contacts you by the phone, LINE or Messenger in your résumé. Under \"Applied\" you see whether they viewed it, are interested or it's not a fit, and the bell shows notifications. Changed your mind? Press \"Withdraw\"." },
       ],
     },
     {
+      id: "search",
       title: "Finding jobs",
       items: [
         { q: "Can I read in Lao or Burmese?", a: "Yes. Change the language with the button at the top right. The team translates listings into Lao, Burmese or English, as the employer picks; listings not translated show in Thai." },
@@ -84,6 +92,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       ],
     },
     {
+      id: "safety",
       title: "Staying safe",
       items: [
         { q: "Do I have to pay?", a: "No. HaNganWiang never charges job seekers. If anyone asks you to pay an application, uniform or deposit fee to get a job, tell us straight away." },
@@ -93,6 +102,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
   ],
   lo: [
     {
+      id: "account",
       title: "ບັນຊີ ແລະ ການເຂົ້າສູ່ລະບົບ",
       items: [
         { q: "ຕ້ອງສະໝັກສະມາຊິກບໍ", a: "ເບິ່ງ ແລະ ແບ່ງປັນວຽກໄດ້ເລີຍໂດຍບໍ່ຕ້ອງມີບັນຊີ ຖ້າຈະບັນທຶກວຽກ ຕ້ອງເຂົ້າສູ່ລະບົບ (ວຽກທີ່ບັນທຶກເກັບໄວ້ໃນເຄື່ອງນີ້) ຖ້າຈະສະໝັກວຽກ ຕ້ອງມີຊີວະປະຫວັດທີ່ທີມງານກວດແລ້ວນຳ" },
@@ -105,17 +115,19 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       ],
     },
     {
+      id: "resume",
       title: "ຊີວະປະຫວັດ ແລະ ການສະໝັກວຽກ",
       items: [
         { q: "ເຮັດຊີວະປະຫວັດແນວໃດ", a: "ໄປທີ່ເມນູ \"ຊີວະປະຫວັດ\" ຂຽນເອງ ຫຼື ເລົ່າເລື່ອງຕົນເອງສັ້ນໆ ພາສາໃດກໍໄດ້ ໃຫ້ທີມງານຮຽບຮຽງເປັນພາສາໄທໃຫ້ (ພາຍໃນ 1 ວັນເຮັດການ) ແລ້ວທ່ານເລືອກໃຊ້ ຫຼື ບໍ່ກໍໄດ້ ບໍ່ຕ້ອງໃສ່ຮູບ" },
         { q: "ເປັນຫຍັງຕ້ອງລໍທີມງານກວດຊີວະປະຫວັດ", a: "ເພື່ອໃຫ້ນາຍຈ້າງໄດ້ຂໍ້ມູນທີ່ອ່ານເຂົ້າໃຈ ແລະ ບໍ່ຜິດກົດ ທີມງານກວດພາຍໃນ 1 ວັນເຮັດການ ຖ້າຕ້ອງແກ້ ຈະບອກວ່າແກ້ບ່ອນໃດ ແກ້ແລ້ວບັນທຶກໃໝ່ໄດ້ເລີຍ" },
-        { q: "ໃຜເຫັນຊີວະປະຫວັດ ແລະ ເບີໂທຂອງຂ້ອຍ", a: "ຍັງບໍ່ເຜີຍແຜ່ = ເຫັນແຕ່ທ່ານກັບທີມງານ · ກົດເຜີຍແຜ່ = ນາຍຈ້າງທີ່ເຂົ້າສູ່ລະບົບຊອກພົບ ແລະ ໂທຫາໄດ້ · ກົດສະໝັກວຽກ = ນາຍຈ້າງຂອງວຽກນັ້ນເຫັນ · ເພດ ອາຍຸ ແລະ ສັນຊາດ ສະແດງເມື່ອທ່ານໝາຍໃຫ້ສະແດງເທົ່ານັ້ນ ຢຸດເຜີຍແຜ່ ຫຼື ລຶບຊີວະປະຫວັດໄດ້ທຸກເວລາ" },
+        { q: "ໃຜເຫັນຊີວະປະຫວັດ ແລະ ເບີໂທຂອງຂ້ອຍ", a: "ຍັງບໍ່ເຜີຍແຜ່ = ເຫັນແຕ່ທ່ານກັບທີມງານ · ກົດເຜີຍແຜ່ = ນາຍຈ້າງທີ່ເຂົ້າສູ່ລະບົບຊອກພົບ ແລະ ຕິດຕໍ່ທາງເບີໂທ LINE ຫຼື Messenger ທີ່ທ່ານໃສ່ໄວ້ · ກົດສະໝັກວຽກ = ນາຍຈ້າງຂອງວຽກນັ້ນເຫັນ · ເພດ ອາຍຸ ແລະ ສັນຊາດ ສະແດງເມື່ອທ່ານໝາຍໃຫ້ສະແດງເທົ່ານັ້ນ ຢຸດເຜີຍແຜ່ ຫຼື ລຶບຊີວະປະຫວັດໄດ້ທຸກເວລາ" },
         { q: "ບໍ່ຢາກໃຫ້ບ່ອນເຮັດວຽກປັດຈຸບັນເຫັນຊີວະປະຫວັດ ເຮັດແນວໃດ", a: "ໄປທີ່ໜ້າຊີວະປະຫວັດ ຫ້ອງ \"ເຊື່ອງຈາກນາຍຈ້າງປັດຈຸບັນ\" ໃສ່ຊື່ຮ້ານ ຫຼື ເບີໂທຂອງຮ້ານ ແຖວລະ 1 ຮ້ານ ແລ້ວກົດບັນທຶກ ຮ້ານນັ້ນຈະບໍ່ເຫັນທ່ານໃນໜ້າຊອກຄົນ ໃສ່ທັງຊື່ ແລະ ເບີຈະດີກວ່າ ເພາະຖ້າຮ້ານໃຊ້ຊື່ ແລະ ເບີອື່ນ ລະບົບຈະບໍ່ຮູ້ ແລະ ຖ້າທ່ານສະໝັກວຽກຂອງຮ້ານນັ້ນ ຮ້ານຈະເຫັນຊີວະປະຫວັດ" },
         { q: "ອາຍຸເທົ່າໃດຈຶ່ງສະໝັກໄດ້", a: "15 ປີຂຶ້ນໄປ ຕາມກົດໝາຍແຮງງານໄທ" },
-        { q: "ສະໝັກແລ້ວຈະເປັນແນວໃດຕໍ່", a: "ນາຍຈ້າງຈະໂທກັບທາງເບີໃນຊີວະປະຫວັດ ເບິ່ງໄດ້ທີ່ເມນູ \"ສະໝັກແລ້ວ\" ວ່ານາຍຈ້າງເບິ່ງແລ້ວ ສົນໃຈ ຫຼື ຍັງບໍ່ເໝາະ ແລະ ມີແຈ້ງເຕືອນທີ່ຮູບກະດິ່ງ ຖ້າປ່ຽນໃຈ ກົດຍົກເລີກການສະໝັກໄດ້" },
+        { q: "ສະໝັກແລ້ວຈະເປັນແນວໃດຕໍ່", a: "ນາຍຈ້າງຈະຕິດຕໍ່ກັບທາງເບີໂທ LINE ຫຼື Messenger ໃນຊີວະປະຫວັດ ເບິ່ງໄດ້ທີ່ເມນູ \"ສະໝັກແລ້ວ\" ວ່ານາຍຈ້າງເບິ່ງແລ້ວ ສົນໃຈ ຫຼື ຍັງບໍ່ເໝາະ ແລະ ມີແຈ້ງເຕືອນທີ່ຮູບກະດິ່ງ ຖ້າປ່ຽນໃຈ ກົດຍົກເລີກການສະໝັກໄດ້" },
       ],
     },
     {
+      id: "search",
       title: "ຊອກວຽກ",
       items: [
         { q: "ອ່ານເປັນພາສາລາວ ຫຼື ມຽນມາໄດ້ບໍ", a: "ໄດ້ ປ່ຽນພາສາທີ່ປຸ່ມພາສາມຸມຂວາເທິງ ປະກາດແປເປັນລາວ ມຽນມາ ຫຼື ອັງກິດໂດຍທີມງານ ຕາມທີ່ນາຍຈ້າງເລືອກ ປະກາດທີ່ບໍ່ໄດ້ແປຈະສະແດງເປັນພາສາໄທ" },
@@ -126,6 +138,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       ],
     },
     {
+      id: "safety",
       title: "ຄວາມປອດໄພ",
       items: [
         { q: "ຕ້ອງຈ່າຍເງິນບໍ", a: "ບໍ່ຕ້ອງ ຫາງານວຽງບໍ່ເກັບເງິນຄົນຊອກວຽກທຸກກໍລະນີ ຖ້າໃຜຂໍໃຫ້ໂອນເງິນຄ່າສະໝັກ ຄ່າເຄື່ອງແບບ ຫຼື ຄ່າມັດຈຳ ເພື່ອແລກກັບວຽກ ໃຫ້ແຈ້ງພວກເຮົາທັນທີ" },
@@ -135,6 +148,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
   ],
   my: [
     {
+      id: "account",
       title: "အကောင့်နှင့် အကောင့်ဝင်ခြင်း",
       items: [
         { q: "အကောင့် လိုပါသလား", a: "အကောင့်မရှိဘဲ အလုပ်ကြည့်ခြင်းနှင့် မျှဝေခြင်း ပြုလုပ်နိုင်သည်။ အလုပ်သိမ်းရန် အကောင့်ဝင်ပါ (သိမ်းထားသောအလုပ်များ ဤစက်ထဲတွင်သာ ရှိသည်)။ လျှောက်ရန် အဖွဲ့စစ်ဆေးပြီးသော ကိုယ်ရေးရာဇဝင်လည်း လိုသည်။" },
@@ -147,17 +161,19 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       ],
     },
     {
+      id: "resume",
       title: "ကိုယ်ရေးရာဇဝင်နှင့် လျှောက်ခြင်း",
       items: [
         { q: "ကိုယ်ရေးရာဇဝင် ဘယ်လိုလုပ်ရမလဲ", a: "\"ကိုယ်ရေးရာဇဝင်\" သို့သွားပါ။ ကိုယ်တိုင်ဖြည့်ပါ သို့မဟုတ် မည်သည့်ဘာသာဖြင့်မဆို ကိုယ့်အကြောင်း အတိုချုံးပြောပြပါ၊ အဖွဲ့က ထိုင်းဘာသာဖြင့် ရေးပေးမည် (အလုပ်ရက် ၁ ရက်အတွင်း)။ သုံးမသုံး သင်ရွေးနိုင်သည်။ ဓာတ်ပုံ မလိုပါ။" },
         { q: "အဖွဲ့က ဘာကြောင့် ကိုယ်ရေးရာဇဝင် စစ်ဆေးရသလဲ", a: "အလုပ်ရှင်များ နားလည်လွယ်ပြီး စည်းမျဉ်းနှင့်ကိုက်ညီသော အချက်အလက်ရရန် ဖြစ်သည်။ အလုပ်ရက် ၁ ရက်အတွင်း စစ်ဆေးသည်။ ပြင်ရန်လိုပါက ဘာပြင်ရမလဲ ပြောပြမည်၊ ပြင်ပြီး ပြန်သိမ်းပါ။" },
-        { q: "ကျွန်ုပ်၏ ကိုယ်ရေးရာဇဝင်နှင့် ဖုန်းနံပါတ်ကို ဘယ်သူမြင်ရသလဲ", a: "မထုတ်ပြန်ရသေး = သင်နှင့် အဖွဲ့သာ · ထုတ်ပြန်ပြီး = အကောင့်ဝင်ထားသော အလုပ်ရှင်များ ရှာတွေ့ပြီး ဖုန်းဆက်နိုင်သည် · လျှောက်ပြီး = ထိုအလုပ်၏ အလုပ်ရှင် မြင်သည် · လိင်၊ အသက်နှင့် နိုင်ငံသား သင်အမှန်ခြစ်မှသာ ပြသည်။ အချိန်မရွေး ထုတ်ပြန်မှုရပ်ခြင်း သို့မဟုတ် ဖျက်ခြင်း ပြုနိုင်သည်။" },
+        { q: "ကျွန်ုပ်၏ ကိုယ်ရေးရာဇဝင်နှင့် ဖုန်းနံပါတ်ကို ဘယ်သူမြင်ရသလဲ", a: "မထုတ်ပြန်ရသေး = သင်နှင့် အဖွဲ့သာ · ထုတ်ပြန်ပြီး = အကောင့်ဝင်ထားသော အလုပ်ရှင်များ ရှာတွေ့ပြီး သင်ထည့်ထားသော ဖုန်း၊ LINE သို့မဟုတ် Messenger ဖြင့် ဆက်သွယ်နိုင်သည် · လျှောက်ပြီး = ထိုအလုပ်၏ အလုပ်ရှင် မြင်သည် · လိင်၊ အသက်နှင့် နိုင်ငံသား သင်အမှန်ခြစ်မှသာ ပြသည်။ အချိန်မရွေး ထုတ်ပြန်မှုရပ်ခြင်း သို့မဟုတ် ဖျက်ခြင်း ပြုနိုင်သည်။" },
         { q: "လက်ရှိအလုပ်ရှင် မမြင်စေချင်လျှင် ဘာလုပ်ရမလဲ", a: "ကိုယ်ရေးရာဇဝင် စာမျက်နှာရှိ \"လက်ရှိအလုပ်ရှင်ထံမှ ဖျောက်ထားရန်\" တွင် ဆိုင်အမည် သို့မဟုတ် ဆိုင်ဖုန်းနံပါတ်ကို တစ်ကြောင်းလျှင် တစ်ခု ထည့်ပြီး သိမ်းပါ။ ထိုဆိုင်သည် လူရှာသည့်စာမျက်နှာတွင် သင့်ကို မမြင်ရပါ။ အမည်နှင့် ဖုန်း နှစ်ခုလုံး ထည့်လျှင် ပိုသေချာသည်။ ဆိုင်က အခြားအမည်နှင့် ဖုန်းကို သုံးလျှင် စနစ်က မသိနိုင်ပါ။ ထိုဆိုင်၏ အလုပ်ကို လျှောက်လျှင် ဆိုင်က မြင်ရပါမည်။" },
         { q: "အသက် ဘယ်လောက်ရှိမှ လျှောက်လို့ရလဲ", a: "ထိုင်းအလုပ်သမားဥပဒေအရ အသက် ၁၅ နှစ်နှင့်အထက်။" },
-        { q: "လျှောက်ပြီးရင် ဘာဖြစ်မလဲ", a: "အလုပ်ရှင်က ကိုယ်ရေးရာဇဝင်ပါ ဖုန်းနံပါတ်ဖြင့် ပြန်ဆက်မည်။ \"လျှောက်ထားပြီး\" တွင် ကြည့်ပြီး၊ စိတ်ဝင်စားသည် သို့မဟုတ် မသင့်တော်သေး ဟု မြင်နိုင်ပြီး ခေါင်းလောင်းတွင် အသိပေးချက်များ ရှိသည်။ စိတ်ပြောင်းပါက လျှောက်ထားမှုကို ပယ်ဖျက်နိုင်သည်။" },
+        { q: "လျှောက်ပြီးရင် ဘာဖြစ်မလဲ", a: "အလုပ်ရှင်က ကိုယ်ရေးရာဇဝင်ပါ ဖုန်း၊ LINE သို့မဟုတ် Messenger ဖြင့် ပြန်ဆက်သွယ်မည်။ \"လျှောက်ထားပြီး\" တွင် ကြည့်ပြီး၊ စိတ်ဝင်စားသည် သို့မဟုတ် မသင့်တော်သေး ဟု မြင်နိုင်ပြီး ခေါင်းလောင်းတွင် အသိပေးချက်များ ရှိသည်။ စိတ်ပြောင်းပါက လျှောက်ထားမှုကို ပယ်ဖျက်နိုင်သည်။" },
       ],
     },
     {
+      id: "search",
       title: "အလုပ်ရှာခြင်း",
       items: [
         { q: "လာအို သို့မဟုတ် မြန်မာဘာသာဖြင့် ဖတ်လို့ရလား", a: "ရပါသည်။ ညာဘက်အပေါ်ရှိ ဘာသာစကားခလုတ်ဖြင့် ပြောင်းပါ။ အလုပ်ရှင်ရွေးသည့်အတိုင်း အဖွဲ့က လာအို၊ မြန်မာ သို့မဟုတ် အင်္ဂလိပ်ဘာသာ ပြန်ပေးသည်။ ဘာသာမပြန်ထားသော ကြော်ငြာများ ထိုင်းဘာသာဖြင့် ပြသည်။" },
@@ -168,6 +184,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       ],
     },
     {
+      id: "safety",
       title: "ဘေးကင်းရေး",
       items: [
         { q: "ငွေပေးရမလား", a: "မပေးရပါ။ HaNganWiang သည် အလုပ်ရှာသူထံမှ မည်သည့်အခါမျှ ငွေမယူပါ။ အလုပ်ရဖို့ လျှောက်လွှာခ၊ ယူနီဖောင်းခ သို့မဟုတ် စပေါ်ငွေ လွှဲခိုင်းသူရှိပါက ချက်ချင်း အကြောင်းကြားပါ။" },
@@ -180,6 +197,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
 export const employerHelp: Record<"th" | "en", HelpGroup[]> = {
   th: [
     {
+      id: "account",
       title: "บัญชีและข้อมูลร้าน",
       items: [
         { q: "สมัครบัญชีนายจ้างยังไง", a: "กด \"เข้าสู่ระบบ\" เลือกแท็บ \"สำหรับนายจ้าง\" แล้วเข้าด้วย Google, LINE หรือสมัครด้วยอีเมล (กดลิงก์ยืนยันในอีเมลก่อน) ส่งลิงก์สมัครให้ร้านอื่นได้ที่ hanganwiang/sign_up?as=employer" },
@@ -193,37 +211,41 @@ export const employerHelp: Record<"th" | "en", HelpGroup[]> = {
       ],
     },
     {
+      id: "posting",
       title: "ลงประกาศ",
       items: [
         { q: "ลงประกาศได้กี่แบบ", a: "3 แบบ: กรอกฟอร์มเอง · วางข้อความประกาศเดิม (เช่น ที่เคยโพสต์ในกลุ่ม) · อัปโหลดรูปหรือ PDF ใบประกาศ สองแบบหลังทีมงานใช้ AI ช่วยแยกข้อมูลแล้วทำประกาศให้" },
         { q: "ส่งแล้วประกาศขึ้นเว็บเลยไหม", a: "ยัง ทีมงานตรวจว่าครบและไม่ผิดกฎหมาย แปลเป็นภาษาที่คุณเลือก แล้วจึงเปิดรับ ดูสถานะใน \"ประกาศของฉัน\": รอตรวจ → ตรวจแล้ว → เปิดรับ ถ้าขึ้น \"ต้องแก้ไข\" จะมีหมายเหตุจากทีมงาน" },
         { q: "ควรเลือกแปลภาษาไหน", a: "เลือกภาษาของคนที่อยากรับ รับเฉพาะคนไทย = ไม่ต้องเลือก · รับแรงงานลาว = ลาว · รับแรงงานพม่าที่พูดอังกฤษได้ = พม่า + อังกฤษ แปลฟรีช่วงทดลอง" },
-        { q: "ใครเห็นเบอร์โทรในประกาศ", a: "ชื่อผู้ติดต่อและเบอร์โทรในประกาศไม่แสดงบนเว็บ ทีมงานใช้ติดต่อคุณเรื่องประกาศเท่านั้น คนหางานสมัครด้วยเรซูเม่ แล้วคุณโทรกลับเอง ส่วนชื่อร้าน ตำบล และหมุดบนแผนที่ แสดงให้ทุกคนเห็น" },
+        { q: "ใครเห็นเบอร์โทร / LINE ในประกาศ", a: "ชื่อผู้ติดต่อ เบอร์โทร LINE และ Messenger ในประกาศไม่แสดงบนเว็บ ทีมงานใช้ติดต่อคุณเรื่องประกาศเท่านั้น คนหางานสมัครด้วยเรซูเม่ แล้วคุณโทรกลับเอง ส่วนชื่อร้าน ตำบล และหมุดบนแผนที่ แสดงให้ทุกคนเห็น" },
         { q: "แก้ประกาศหลังส่งแล้ว", a: "กด \"แก้ไข\" ที่ประกาศใน \"ประกาศของฉัน\" ประกาศที่เปิดรับอยู่ยังเปิดรับต่อ ภาษาอื่นแสดงคำแปลเดิมจนทีมงานตรวจและแปลใหม่ ถ้าทีมงานเห็นว่าต้องแก้ จะระงับประกาศพร้อมบอกว่าแก้อะไร แก้แล้วทีมงานอนุมัติใหม่ ประกาศที่ยังรอตรวจหรือต้องแก้ไข แก้แล้วจะกลับไปรอตรวจ ประกาศที่ปิดแล้วแก้ไม่ได้" },
         { q: "แชร์ประกาศ หรือพิมพ์ QR ติดหน้าร้าน", a: "ประกาศที่ขึ้นว่า \"เปิดรับ\" มีปุ่ม \"แชร์\" ใน \"ประกาศของฉัน\" ส่งลิงก์ทาง LINE, Facebook, WhatsApp หรืออีเมลได้ หรือเลือก \"QR code\" เลือกสี กด \"บันทึกรูป\" แล้วพิมพ์ติดหน้าร้าน คนสแกนแล้วเห็นประกาศทันที เมื่อปิดรับแล้ว ลิงก์และ QR เดิมจะเปิดไม่เจอประกาศ อย่าลืมเอาป้ายออก" },
         { q: "ได้คนแล้ว", a: "กด \"ปิดรับ\" ใน \"ประกาศของฉัน\" ประกาศจะหายจากหน้าเว็บ" },
       ],
     },
     {
+      id: "applicants",
       title: "ผู้สมัครและหาคน",
       items: [
-        { q: "รู้ได้ยังไงว่ามีคนสมัคร", a: "มีตัวเลขที่เมนู \"ผู้สมัคร\" และแจ้งเตือนที่รูปกระดิ่ง ในเมนูผู้สมัครเห็นเรซูเม่และเบอร์โทร กดโทรกลับได้เลย" },
+        { q: "รู้ได้ยังไงว่ามีคนสมัคร", a: "มีตัวเลขที่เมนู \"ผู้สมัคร\" และแจ้งเตือนที่รูปกระดิ่ง ในเมนูผู้สมัครเห็นเรซูเม่ เบอร์โทร และ LINE / Messenger (ถ้าผู้สมัครใส่ไว้) กดโทรหรือเพิ่มเพื่อนได้เลย" },
         { q: "\"สนใจ\" / \"ยังไม่เหมาะ\" คืออะไร", a: "ทำเครื่องหมายผู้สมัครไว้จัดการเอง ผู้สมัครเห็นสถานะนี้ในบัญชีของเขา จะได้ไม่ต้องรอ" },
         { q: "เมนู \"หาคน\" คืออะไร", a: "ดูเรซูเม่ที่คนหางานเผยแพร่ไว้ กรองตามอำเภอและประเภทงาน แล้วโทรหาเรื่องงานได้ ใช้เบอร์เพื่อติดต่อเรื่องงานเท่านั้น" },
       ],
     },
     {
+      id: "rules",
       title: "ค่าใช้จ่ายและกฎ",
       items: [
         { q: "ลงประกาศเสียเงินไหม", a: "ช่วงทดลองฟรีทั้งหมด ทั้งลงประกาศ แปลภาษา และดูผู้สมัคร ถ้าจะมีแพ็กเกจเสียเงิน จะแจ้งราคาให้ชัดก่อนเสมอ" },
         { q: "รับแรงงานลาวหรือพม่าได้ไหม", a: "ได้ เฉพาะผู้ที่มีเอกสารทำงานถูกต้อง (เช่น MOU / พาสปอร์ต บัตรชมพู) ระบุในประกาศว่ารับเอกสารแบบไหน" },
         { q: "เก็บเงินผู้สมัครได้ไหม", a: "ไม่ได้ทุกกรณี เช่น ค่าสมัคร ค่าชุด ค่ามัดจำ ประกาศที่ขอเงินจะถูกลบ และบัญชีอาจถูกระงับ" },
-        { q: "ค่าจ้างต้องเท่าไหร่", a: "ไม่ต่ำกว่าค่าแรงขั้นต่ำของ จ.เชียงราย และทำตามกฎหมายแรงงาน ทีมงานไม่เปิดประกาศที่ผิดกฎหมาย" },
+        { q: "ค่าจ้างต้องเท่าไหร่", a: "ไม่ต่ำกว่าค่าแรงขั้นต่ำของจังหวัดและอำเภอที่ทำงาน และทำตามกฎหมายแรงงาน ทีมงานไม่เปิดประกาศที่ผิดกฎหมาย" },
       ],
     },
   ],
   en: [
     {
+      id: "account",
       title: "Account and business details",
       items: [
         { q: "How do I sign up as an employer?", a: "Press \"Log in\", choose the \"For employers\" tab, then use Google, LINE or sign up with email (press the confirmation link first). Send other shops the sign-up link: hanganwiang/sign_up?as=employer" },
@@ -237,32 +259,35 @@ export const employerHelp: Record<"th" | "en", HelpGroup[]> = {
       ],
     },
     {
+      id: "posting",
       title: "Posting jobs",
       items: [
         { q: "How can I post?", a: "Three ways: fill in the form · paste your old post (e.g. from a Facebook group) · upload a photo or PDF of your job notice. For the last two, the team uses AI to pull out the details and makes the listing for you." },
         { q: "Does my listing go online straight away?", a: "Not yet. The team checks it is complete and legal, translates it into the languages you picked, then opens it. See the status in \"My listings\": In review → Checked → Open. \"Needs changes\" comes with a note from the team." },
         { q: "Which languages should I pick?", a: "The languages of the people you want to hire. Thai staff only = none · Lao workers = Lao · Burmese workers who speak English = Burmese + English. Translation is free during the trial." },
-        { q: "Who sees the phone number on my listing?", a: "The contact name and phone are not shown on the site; the team uses them only to reach you about the listing. Job seekers apply with a résumé and you call them back. The business name, sub-district and map pin are public." },
+        { q: "Who sees the phone or LINE on my listing?", a: "The contact name, phone, LINE and Messenger are not shown on the site; the team uses them only to reach you about the listing. Job seekers apply with a résumé and you call them back. The business name, sub-district and map pin are public." },
         { q: "Change a listing after sending it", a: "Press \"Edit\" on the listing in \"My listings\". An open listing stays open; other languages show the old translation until the team checks and re-translates it. If the team finds something to fix, they take the listing down with a note; fix it and the team approves it again. Listings still in review or needing changes go back to review after you save. Closed listings can't be edited." },
         { q: "Share a listing, or print a QR code for the shop front", a: "Listings marked \"Open\" have a \"Share\" button in \"My listings\". Send the link by LINE, Facebook, WhatsApp or email, or pick \"QR code\", choose a colour, press \"Save picture\" and print it. People scan it and see the listing. Once you close the listing, its link and QR code no longer show it, so take the sign down." },
         { q: "I've hired someone", a: "Press \"Close\" in \"My listings\". The listing comes off the site." },
       ],
     },
     {
+      id: "applicants",
       title: "Applicants and finding people",
       items: [
-        { q: "How do I know someone applied?", a: "A number shows on \"Applicants\" and the bell shows a notification. Under Applicants you see the résumé and phone number and can call straight away." },
+        { q: "How do I know someone applied?", a: "A number shows on \"Applicants\" and the bell shows a notification. Under Applicants you see the résumé, phone number and LINE / Messenger (if the applicant added them) and can call or add them straight away." },
         { q: "What do \"Interested\" / \"Not a fit\" do?", a: "They mark applicants for your own tracking. The applicant sees this status in their account, so they aren't left waiting." },
         { q: "What is \"Find people\"?", a: "Résumés job seekers have published, filtered by district and job type. Call them about work only." },
       ],
     },
     {
+      id: "rules",
       title: "Costs and rules",
       items: [
         { q: "Does posting cost money?", a: "Everything is free during the trial: posting, translation and applicants. If paid plans come, prices are shown clearly first." },
         { q: "Can I hire Lao or Burmese workers?", a: "Yes, only those with valid work documents (e.g. MOU / passport, pink card). State in the listing which documents you accept." },
         { q: "Can I charge applicants?", a: "Never: no application, uniform or deposit fees. Listings that ask for money are removed and the account may be suspended." },
-        { q: "What wage must I pay?", a: "At least Chiang Rai's minimum wage, following Thai labour law. The team does not open listings that break the law." },
+        { q: "What wage must I pay?", a: "At least the minimum wage for the province and district of the job, following Thai labour law. The team does not open listings that break the law." },
       ],
     },
   ],

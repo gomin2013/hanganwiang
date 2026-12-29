@@ -47,6 +47,9 @@
 .bs{position:absolute;text-align:center;font-weight:700;white-space:nowrap}
 .bs em{font-style:normal;display:inline-block;min-width:60px;font-size:1.7em;color:#fff;background:#0b72ff;border-radius:26px;padding:0 22px;margin:0 10px;vertical-align:-0.2em}
 .bc{position:absolute;display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
+.bc .bg{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;width:100%}
+.bc .bg b{font-weight:800;font-size:32px;color:#fff;background:#0b72ff;border-radius:999px;padding:6px 24px;margin-right:8px;box-shadow:0 10px 26px rgba(4,40,110,.18);opacity:0}
+.bc .bg span{font-size:34px;padding:8px 24px}
 .bc span{font-weight:700;font-size:40px;padding:10px 30px;border-radius:999px;background:#fff;color:#0054cc;box-shadow:0 10px 26px rgba(4,40,110,.18);opacity:0}
 .fr{position:absolute;text-align:center;white-space:nowrap;font-weight:800;font-size:46px;color:#fff;background:#059669;border-radius:999px;padding:14px 0;box-shadow:0 14px 30px rgba(5,150,105,.35);opacity:0}
 .l2{position:absolute;text-align:center;opacity:0}
@@ -55,28 +58,35 @@
     <div class="town" id="brand-town" data-layout-allow-overflow></div>
     <img class="bl" id="brand-logo" src="assets/img/logo.webp" alt="" style="left:866px;top:90px;width:188px;height:188px">
     <h2 class="bn" id="brand-n" style="left:360px;right:360px;top:290px;font-size:116px">หางานเวียง</h2>
-    <p class="bs" id="brand-s" style="left:360px;right:360px;top:460px;font-size:52px">ช่วยร้านใน<em id="brand-num">1</em>อำเภอ ของเชียงราย</p>
-    <div class="bc" id="brand-chips" style="left:120px;width:1680px;top:590px"><span id="brand-c0">เชียงแสน</span><span id="brand-c1">แม่สาย</span><span id="brand-c2">แม่จัน</span><span id="brand-c3">เมืองเชียงราย</span><span id="brand-c4">เวียงเชียงรุ้ง</span><span id="brand-c5">เชียงของ</span></div>
-    <p class="l2" id="brand-l2" style="left:360px;right:360px;top:720px"><span>หาคนทำงานใกล้ร้าน</span></p>
-    <div class="fr" id="brand-free" style="left:630px;width:660px;top:900px">ช่วงทดลอง ลงประกาศฟรี</div>
+    <p class="bs" id="brand-s" style="left:120px;right:120px;top:450px;font-size:52px">ช่วยร้านใน<em id="brand-num">1</em>อำเภอ ของเชียงรายและเชียงใหม่</p>
+    <div class="bc" id="brand-chips" style="left:120px;width:1680px;top:670px;gap:16px"><div class="bg"><b id="brand-g0">เชียงราย</b><span id="brand-c0">เชียงแสน</span><span id="brand-c1">แม่สาย</span><span id="brand-c2">แม่จัน</span><span id="brand-c3">เมืองเชียงราย</span><span id="brand-c4">เวียงชัย</span><span id="brand-c5">เวียงเชียงรุ้ง</span><span id="brand-c6">เชียงของ</span></div><div class="bg"><b id="brand-g1">เชียงใหม่</b><span id="brand-c7">แม่อาย</span><span id="brand-c8">ฝาง</span><span id="brand-c9">ไชยปราการ</span><span id="brand-c10">เมืองเชียงใหม่</span></div></div>
+    <p class="l2" id="brand-l2" style="left:360px;right:360px;top:580px"><span>หาคนทำงานใกล้ร้าน</span></p>
+    <div class="fr" id="brand-free" style="left:630px;width:660px;top:880px">ช่วงทดลอง ลงประกาศฟรี</div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
 
-    tl.fromTo("#brand-town", { scale: 1.05 }, { scale: 1.1, duration: 15.1, ease: "none" }, 0);
+    tl.fromTo("#brand-town", { scale: 1.05 }, { scale: 1.1, duration: 22.73, ease: "none" }, 0);
     tl.fromTo("#brand-logo", { opacity: 0, filter: "blur(8px)", scale: 0.85 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.45, ease: "expo.out", immediateRender: false }, 0.06);
     tl.fromTo("#brand-n", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power4.out", immediateRender: false }, 0.13);
-    tl.fromTo("#brand-s", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out", immediateRender: false }, 1.42);
-    tl.fromTo("#brand-num", { innerText: 1 }, { innerText: 6, snap: { innerText: 1 }, duration: 0.55, ease: "power1.inOut", immediateRender: false }, 1.82);
-    tl.fromTo("#brand-c0", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 5.62);
-    tl.fromTo("#brand-c1", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 6.4);
-    tl.fromTo("#brand-c2", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 7.38);
-    tl.fromTo("#brand-c3", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 8.34);
-    tl.fromTo("#brand-c4", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 9.5);
-    tl.fromTo("#brand-c5", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 10.42);
-    tl.fromTo("#brand-l2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out", immediateRender: false }, 3.5);
-    tl.fromTo("#brand-free", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.8)", immediateRender: false }, 11.78);
-    tl.to(["#brand-logo", "#brand-n", "#brand-s", "#brand-chips", "#brand-free", "#brand-l2"], { opacity: 0, filter: "blur(10px)", duration: 0.2, ease: "power3.in" }, 14.9);
+    tl.fromTo("#brand-s", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out", immediateRender: false }, 1.32);
+    tl.fromTo("#brand-num", { innerText: 1 }, { innerText: 11, snap: { innerText: 1 }, duration: 0.55, ease: "power1.inOut", immediateRender: false }, 1.72);
+    tl.fromTo("#brand-c0", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 7.11);
+    tl.fromTo("#brand-c1", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 8.09);
+    tl.fromTo("#brand-c2", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 9.06);
+    tl.fromTo("#brand-c3", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 9.97);
+    tl.fromTo("#brand-c4", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 11.21);
+    tl.fromTo("#brand-c5", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 12.21);
+    tl.fromTo("#brand-c6", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 13.12);
+    tl.fromTo("#brand-c7", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 15.64);
+    tl.fromTo("#brand-c8", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 16.64);
+    tl.fromTo("#brand-c9", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 17.43);
+    tl.fromTo("#brand-c10", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 18.38);
+    tl.fromTo("#brand-g0", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 6.0);
+    tl.fromTo("#brand-g1", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, 14.48);
+    tl.fromTo("#brand-l2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out", immediateRender: false }, 4.06);
+    tl.fromTo("#brand-free", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.8)", immediateRender: false }, 19.79);
+    tl.to(["#brand-logo", "#brand-n", "#brand-s", "#brand-chips", "#brand-free", "#brand-l2"], { opacity: 0, filter: "blur(10px)", duration: 0.2, ease: "power3.in" }, 22.53);
     window.__timelines["brand"] = tl;
   </script>
 </template>

@@ -41,14 +41,32 @@ export type Job = {
   benefits?: Record<Lang, string>
 }
 
-export type DistrictId = "chiang-saen" | "mae-sai" | "mae-chan" | "mueang-chiang-rai" | "wiang-chai" | "wiang-chiang-rung" | "chiang-khong"
+export type DistrictId =
+  | "chiang-saen"
+  | "mae-sai"
+  | "mae-chan"
+  | "mueang-chiang-rai"
+  | "wiang-chai"
+  | "wiang-chiang-rung"
+  | "chiang-khong"
+  | "mae-ai"
+  | "fang"
+  | "chai-prakan"
+  | "mueang-chiang-mai"
 
-// Districts of Chiang Rai the board covers (listings.district). centre = [lng, lat] the map flies to.
+export type ProvinceId = "chiang-rai" | "chiang-mai"
+export const provinces: { id: ProvinceId; name: Record<Lang, string> }[] = [
+  { id: "chiang-rai", name: { th: "เชียงราย", lo: "ຊຽງຣາຍ", my: "ချင်းရိုင်", en: "Chiang Rai" } },
+  { id: "chiang-mai", name: { th: "เชียงใหม่", lo: "ຊຽງໃໝ່", my: "ချင်းမိုင်", en: "Chiang Mai" } },
+]
+
+// Districts the board covers (listings.district), grouped by province. centre = [lng, lat] the map flies to.
 // subdistricts: [lat, lng] pin centres (no address field yet, see lib/listings.ts). Same names exist in more
-// than one district (เวียง), so they are kept per district. Listed in route order: the border towns down to the
-// city, then east to the Mekong.
+// than one district (เวียง), so they are kept per district. Chiang Rai in route order: the border towns down to the
+// city, then east to the Mekong; Chiang Mai from the Chiang Rai border south to the city.
 export const districts: {
   id: DistrictId
+  province: ProvinceId
   name: Record<Lang, string>
   centre: [number, number]
   zoom: number
@@ -56,6 +74,7 @@ export const districts: {
 }[] = [
   {
     id: "chiang-saen",
+    province: "chiang-rai",
     name: { th: "เชียงแสน", lo: "ຊຽງແສນ", my: "ချင်းဆိန်", en: "Chiang Saen" },
     centre: [100.085, 20.275],
     zoom: 11.4,
@@ -70,6 +89,7 @@ export const districts: {
   },
   {
     id: "mae-sai",
+    province: "chiang-rai",
     name: { th: "แม่สาย", lo: "ແມ່ສາຍ", my: "မဲဆိုင်", en: "Mae Sai" },
     centre: [99.89, 20.4],
     zoom: 11.6,
@@ -82,6 +102,7 @@ export const districts: {
   },
   {
     id: "mae-chan",
+    province: "chiang-rai",
     name: { th: "แม่จัน", lo: "ແມ່ຈັນ", my: "မယ်ချန်", en: "Mae Chan" },
     centre: [99.87, 20.15],
     zoom: 11.6,
@@ -94,6 +115,7 @@ export const districts: {
   },
   {
     id: "mueang-chiang-rai",
+    province: "chiang-rai",
     name: { th: "เมืองเชียงราย", lo: "ເມືອງຊຽງຣາຍ", my: "ချင်းရိုင်မြို့", en: "Mueang Chiang Rai" },
     centre: [99.84, 19.92],
     zoom: 12,
@@ -106,6 +128,7 @@ export const districts: {
   },
   {
     id: "wiang-chai",
+    province: "chiang-rai",
     name: { th: "เวียงชัย", lo: "ວຽງໄຊ", my: "ဝီယန်ချိုင်", en: "Wiang Chai" },
     centre: [99.975, 19.87],
     zoom: 11.4,
@@ -119,6 +142,7 @@ export const districts: {
   },
   {
     id: "wiang-chiang-rung",
+    province: "chiang-rai",
     name: { th: "เวียงเชียงรุ้ง", lo: "ວຽງຊຽງຮຸ້ງ", my: "ဝီယန်ချင်းရုန်း", en: "Wiang Chiang Rung" },
     centre: [100.06, 20.015],
     zoom: 11.8,
@@ -130,6 +154,7 @@ export const districts: {
   },
   {
     id: "chiang-khong",
+    province: "chiang-rai",
     name: { th: "เชียงของ", lo: "ຊຽງຂອງ", my: "ချင်းခေါင်", en: "Chiang Khong" },
     centre: [100.37, 20.15],
     zoom: 10.6,
@@ -138,6 +163,64 @@ export const districts: {
       สถาน: [20.214, 100.394],
       ศรีดอนชัย: [20.152, 100.425],
       ห้วยซ้อ: [20.036, 100.289],
+    },
+  },
+  {
+    id: "mae-ai",
+    province: "chiang-mai",
+    name: { th: "แม่อาย", lo: "ແມ່ອາຍ", my: "မယ်အိုင်", en: "Mae Ai" },
+    centre: [99.34, 20.045],
+    zoom: 11.6,
+    subdistricts: {
+      แม่อาย: [20.033, 99.298],
+      ท่าตอน: [20.058, 99.36],
+      แม่นาวาง: [20.05, 99.405],
+    },
+  },
+  {
+    id: "fang",
+    province: "chiang-mai",
+    name: { th: "ฝาง", lo: "ຝາງ", my: "ဖန်", en: "Fang" },
+    centre: [99.2, 19.855],
+    zoom: 11.2,
+    subdistricts: {
+      เวียง: [19.92, 99.216],
+      สันทราย: [19.893, 99.199],
+      แม่คะ: [19.813, 99.218],
+      แม่ข่า: [19.775, 99.184],
+    },
+  },
+  {
+    id: "chai-prakan",
+    province: "chiang-mai",
+    name: { th: "ไชยปราการ", lo: "ໄຊປາການ", my: "ချိုင်ပရာကန်", en: "Chai Prakan" },
+    centre: [99.14, 19.71],
+    zoom: 11.6,
+    subdistricts: {
+      ปงตำ: [19.75, 99.144],
+      หนองบัว: [19.725, 99.099],
+      แม่ทะลบ: [19.722, 99.181],
+      ศรีดงเย็น: [19.652, 99.146],
+    },
+  },
+  {
+    id: "mueang-chiang-mai",
+    province: "chiang-mai",
+    name: { th: "เมืองเชียงใหม่", lo: "ເມືອງຊຽງໃໝ່", my: "ချင်းမိုင်မြို့", en: "Mueang Chiang Mai" },
+    centre: [98.975, 18.785],
+    zoom: 12.2,
+    subdistricts: {
+      ศรีภูมิ: [18.796, 98.982],
+      พระสิงห์: [18.785, 98.986],
+      ช้างม่อย: [18.796, 98.999],
+      ช้างคลาน: [18.776, 98.992],
+      หายยา: [18.775, 98.986],
+      สุเทพ: [18.798, 98.955],
+      ช้างเผือก: [18.819, 98.941],
+      ป่าตัน: [18.824, 98.993],
+      หนองหอย: [18.752, 99.009],
+      แม่เหียะ: [18.749, 98.934],
+      ป่าแดด: [18.734, 98.986],
     },
   },
 ]

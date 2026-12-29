@@ -5,13 +5,13 @@ import { Link, useLocation, useMatch, useNavigate, useSearchParams } from "react
 import { useGSAP } from "@gsap/react"
 import gsap from "gsap"
 
+import { DistrictPicker } from "@/components/district-picker"
 import { JobCard, JobCardSkeleton } from "@/components/job-card"
 import { JobPanel, opensInPanel, still } from "@/components/job-panel"
 import { MapFooter, SiteFooter } from "@/components/site-footer"
 import { JobMap } from "@/components/job-map"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { usePrefs } from "@/lib/prefs"
 import { useSaveToggle } from "@/lib/store"
@@ -88,6 +88,12 @@ export function SearchPage() {
   const setPage = (n: number) => setParam("page", n > 1 ? String(n) : null)
   const listRef = useRef<HTMLElement>(null)
 
+  const counts = useMemo(() => {
+    const n: Partial<Record<DistrictId, number>> = {}
+    for (const j of liveJobs) if (j.district) n[j.district] = (n[j.district] ?? 0) + 1
+    return n
+  }, [liveJobs])
+
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase()
     return liveJobs
@@ -145,18 +151,7 @@ export function SearchPage() {
           </div>
           {/* One scrollable row on mobile, wraps inline from sm up. */}
           <div className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:contents">
-          <Select value={district} onValueChange={(v) => pickDistrict(v as DistrictId)}>
-            <SelectTrigger className="h-10! w-44 shrink-0" aria-label={t("district")}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {districts.map((d) => (
-                <SelectItem key={d.id} value={d.id}>
-                  {d.name[lang]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <DistrictPicker value={district} onChange={pickDistrict} counts={loading ? undefined : counts} />
           <ToggleGroup
             type="single"
             value={type}
@@ -204,7 +199,7 @@ export function SearchPage() {
           ref={listRef}
           aria-label={t("list")}
           aria-busy={loading}
-          className={cn("min-h-0 overflow-y-auto px-4 py-4 lg:px-6", view === "map" ? "hidden md:block" : "flex flex-col")}
+          className={cn("min-h-0 overflow-y-auto px-4 py-4 lg:px-6", view === "map" ? "hidden md:flex md:flex-col" : "flex flex-col")}
         >
           <div className="mb-3 flex items-baseline justify-between gap-3">
             {/* No count before the jobs arrive: "0 jobs" would read as an empty district. */}
@@ -271,12 +266,13 @@ export function SearchPage() {
           {lang !== "th" && (
             <p className="mt-4 text-center text-xs text-muted-foreground">{t("autoTranslated")}</p>
           )}
-          {/* List view scrolls like a normal page, so it ends with the site footer (map view slides it up from the bottom: MapFooter). */}
+          {/* List view scrolls like a normal page, so it ends with the site footer (map view opens it from a bar pinned under the list: MapFooter). */}
           {view === "list" && (
             <div className="mt-auto pt-10">
               <SiteFooter className="-mx-4 lg:-mx-6" />
             </div>
           )}
+          {view === "map" && <MapFooter />}
         </section>
 
         <JobMap
@@ -286,9 +282,7 @@ export function SearchPage() {
           district={district}
           onOpen={setOpenJob}
           className={cn("min-h-0 border-l", view === "list" && "hidden")}
-        >
-          <MapFooter />
-        </JobMap>
+        />
 
         {/* Mobile list/map toggle, floating like Airbnb / Agoda */}
         <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center md:hidden">

@@ -13,7 +13,7 @@
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres_%2B_Auth-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![GitHub Pages](https://img.shields.io/badge/Hosting-GitHub_Pages-222222?logo=github&logoColor=white)](https://pages.github.com/)
 
-[🌐 gomin2013.github.io/hanganwiang](https://gomin2013.github.io/hanganwiang/) · [ℹ️ เกี่ยวกับเรา](https://gomin2013.github.io/hanganwiang/about) · [🏢 สำหรับนายจ้าง](https://gomin2013.github.io/hanganwiang/employer) · [📘 Facebook](https://www.facebook.com/hanganwiang/)
+[🌐 gomin2013.github.io/hanganwiang](https://gomin2013.github.io/hanganwiang/) · [ℹ️ เกี่ยวกับเรา](https://gomin2013.github.io/hanganwiang/about) · [🏢 สำหรับนายจ้าง](https://gomin2013.github.io/hanganwiang/employer) · [📘 Facebook](https://www.facebook.com/hanganwiang/) · [💼 LinkedIn](https://www.linkedin.com/in/hanganwiang/)
 
 </div>
 

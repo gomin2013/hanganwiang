@@ -6,18 +6,19 @@ import { pathToFileURL } from "node:url"
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
-const seek = "หางานใกล้บ้าน ในเชียงราย อ่านได้ทั้งไทย ลาว พม่า และอังกฤษ ใช้ฟรี"
-const hire = "หาคนทำงานใกล้ร้าน ในเชียงราย ช่วงทดลองลงประกาศฟรี ทีมงานตรวจและแปลให้"
+const seek = "หางานใกล้บ้าน ในเชียงรายและเชียงใหม่ อ่านได้ทั้งไทย ลาว พม่า และอังกฤษ ใช้ฟรี"
+const hire = "หาคนทำงานใกล้ร้าน ในเชียงรายและเชียงใหม่ ช่วงทดลองลงประกาศฟรี ทีมงานตรวจและแปลให้"
 // path: [title, text, image in public/og]. Files: pages.yml "Assemble" makes the 200 answers, this rewrites them.
 export const pages = {
-  "": ["หางานเวียง · หางานใกล้บ้านในเชียงราย", seek, "th"],
-  "lo/": ["HaNganWiang · ວຽກໃກ້ບ້ານໃນຊຽງຣາຍ", "ອ່ານໄດ້ທັງໄທ ລາວ ມຽນມາ ອັງກິດ ຟຣີສຳລັບຄົນຊອກວຽກ", "lo"],
-  "my/": ["HaNganWiang · ချင်းရိုင်ရှိ အိမ်နီးအလုပ်များ", "ထိုင်း လာအို မြန်မာ အင်္ဂလိပ် ဘာသာဖြင့် ဖတ်နိုင်၊ အလုပ်ရှာသူများအတွက် အခမဲ့", "my"],
-  "en/": ["HaNganWiang · Jobs near home in Chiang Rai", "Local jobs in Thai, Lao, Burmese and English. Free for job seekers.", "en"],
+  "": ["หางานเวียง · หางานใกล้บ้านในเชียงรายและเชียงใหม่", seek, "th"],
+  "lo/": ["HaNganWiang · ວຽກໃກ້ບ້ານໃນຊຽງຣາຍ ແລະ ຊຽງໃໝ່", "ອ່ານໄດ້ທັງໄທ ລາວ ມຽນມາ ອັງກິດ ຟຣີສຳລັບຄົນຊອກວຽກ", "lo"],
+  "my/": ["HaNganWiang · ချင်းရိုင်နှင့် ချင်းမိုင်ရှိ အိမ်နီးအလုပ်များ", "ထိုင်း လာအို မြန်မာ အင်္ဂလိပ် ဘာသာဖြင့် ဖတ်နိုင်၊ အလုပ်ရှာသူများအတွက် အခမဲ့", "my"],
+  "en/": ["HaNganWiang · Jobs near home in Chiang Rai and Chiang Mai", "Local jobs in Thai, Lao, Burmese and English. Free for job seekers.", "en"],
   about: ["เกี่ยวกับหางานเวียง", seek, "th"],
   help: ["วิธีหางานและสมัครงาน · หางานเวียง", seek, "th"],
   employer: ["หาคนใกล้ร้าน ลงประกาศฟรี · หางานเวียง", hire, "employer"],
   "employer/about": ["หางานเวียง สำหรับนายจ้าง", hire, "employer"],
+  "employer/help": ["วิธีลงประกาศและดูผู้สมัคร · หางานเวียง", hire, "employer"],
   contact: ["ติดต่อทีมงาน · หางานเวียง", seek, "th"],
   privacy: ["นโยบายความเป็นส่วนตัว · หางานเวียง", seek, "th"],
   terms: ["ข้อกำหนดการใช้งาน · หางานเวียง", seek, "th"],

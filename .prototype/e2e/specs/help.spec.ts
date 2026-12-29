@@ -72,6 +72,23 @@ test.describe("About pages", () => {
 })
 
 test.describe("Help questions", () => {
+  test("the search box filters questions and never takes focus by itself", async ({ page }) => {
+    await page.goto("/help")
+    const box = page.getByRole("searchbox", { name: /พิมพ์คำถาม/ })
+    await expect(box).not.toBeFocused()
+    await expect(page.getByRole("navigation", { name: "หัวข้อช่วยเหลือ" }).getByRole("link")).toHaveCount(4)
+
+    await box.fill("ลืมรหัส")
+    await expect(page.getByRole("heading", { name: "พบ 1 คำถาม" })).toBeVisible()
+    await expect(page.getByText(/ลิงก์ใช้ได้ 1 ชั่วโมง/)).toBeVisible()
+    await expect(page.getByRole("navigation", { name: "หัวข้อช่วยเหลือ" })).toHaveCount(0)
+
+    await box.fill("ไม่มีคำนี้แน่นอน")
+    await expect(page.getByText(/ไม่พบคำถามนี้/)).toBeVisible()
+    await page.getByRole("button", { name: "ล้างคำค้น" }).click()
+    await expect(page.getByRole("heading", { name: "คำถามที่พบบ่อย" })).toBeVisible()
+  })
+
   test("job seekers get grouped questions in their language", async ({ page }) => {
     await page.goto("/lo/help")
     await expect(page.getByRole("heading", { name: "ຊີວະປະຫວັດ ແລະ ການສະໝັກວຽກ" })).toBeVisible()
@@ -98,6 +115,7 @@ test.describe("Footer", () => {
     await expect(page.locator("footer").getByRole("link", { name: "TikTok" })).toBeVisible()
     await expect(page.locator("footer").getByRole("link", { name: "YouTube" })).toHaveAttribute("href", "https://www.youtube.com/@hanganwiang")
     await expect(page.locator("footer").getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://www.instagram.com/hanganwiang/")
+    await expect(page.locator("footer").getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", "https://www.linkedin.com/in/hanganwiang/")
     await expect(page.locator("footer").getByRole("link", { name: /สำหรับนายจ้าง/ })).toHaveCount(0)
   })
 })

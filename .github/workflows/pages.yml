@@ -49,7 +49,7 @@ jobs:
           cp site/index.html site/404.html
           for l in th lo my en; do mkdir -p site/$l && cp site/index.html site/$l/index.html; done   # /en/ etc. answer 200, not via 404.html
           for p in privacy terms sign_in sign_up employer about help contact; do cp site/index.html site/$p.html; done   # 200, not 404: Google OAuth verification checks privacy/terms; shared sign_in/sign_up links get a link preview; Google indexes only 200 pages (public/sitemap.xml)
-          mkdir -p site/employer && cp site/index.html site/employer/about.html && cp site/index.html site/employer/index.html   # index.html: /employer must still answer 200 now that a folder has the same name
+          mkdir -p site/employer && cp site/index.html site/employer/about.html && cp site/index.html site/employer/help.html && cp site/index.html site/employer/index.html   # index.html: /employer must still answer 200 now that a folder has the same name
 
       - name: Job link previews
         run: node .prototype/share-pages.mjs site "${{ steps.pages.outputs.base_url }}"

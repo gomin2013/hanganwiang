@@ -47,12 +47,12 @@ function EmployerLanding() {
   return (
     <div className="mx-auto grid max-w-5xl gap-14 px-4 py-10 lg:px-6 lg:py-16">
       <section className="grid gap-5">
-        <p className="text-sm font-medium text-primary">{L("สำหรับนายจ้าง · จ.เชียงราย", "For employers · Chiang Rai")}</p>
+        <p className="text-sm font-medium text-primary">{L("สำหรับนายจ้าง · ภาคเหนือตอนบน", "For employers · Northern Thailand")}</p>
         <h1 className="max-w-[20ch] text-3xl font-semibold leading-tight tracking-tight md:text-5xl">{L("หาคนทำงานใกล้ร้าน ลงประกาศฟรี", "Find staff near your business. Post for free")}</h1>
         <p className="max-w-[56ch] text-muted-foreground">
           {L(
-            "ร้านอาหาร โรงแรม ไร่ สวน ร้านค้า ในจังหวัดเชียงราย ลงประกาศครั้งเดียว คนหางานเห็นทั้งภาษาไทย ลาว พม่า และอังกฤษ แล้วส่งเรซูเม่มาสมัคร",
-            "Restaurants, hotels, farms and shops in Chiang Rai: post once, and job seekers read it in Thai, Lao, Burmese or English, then apply with a résumé",
+            "ร้านอาหาร โรงแรม ไร่ สวน ร้านค้า ในเชียงรายและเชียงใหม่ ลงประกาศครั้งเดียว คนหางานเห็นทั้งภาษาไทย ลาว พม่า และอังกฤษ แล้วส่งเรซูเม่มาสมัคร",
+            "Restaurants, hotels, farms and shops in Chiang Rai and Chiang Mai: post once, and job seekers read it in Thai, Lao, Burmese or English, then apply with a résumé",
           )}
         </p>
         <div className="flex flex-wrap gap-2">
