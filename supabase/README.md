@@ -19,7 +19,7 @@ Tables: `listings` (job posts), `profiles` (one role per login), `tickets` (cont
      wrong current password; it must be refused.
    - Email → Minimum password length: 8, the same as the forms in the app (the default is 6).
    - Google: on, with a Google Cloud OAuth client (Web). Authorised redirect URI = the callback URL Supabase shows.
-7. Authentication → URL Configuration: Site URL = the live site; Redirect URLs = `https://gomin2013.github.io/hanganwiang/login`,
+7. Authentication → URL Configuration: Site URL = the live site; Redirect URLs = `https://hanganwiang.com/login`,
    `http://localhost:5173/login`, `https://dev.hanganwiang.com/login`.
 8. Create the admin account: `fnox set ADMIN_USERNAME` (email), `fnox set ADMIN_PASSWORD`, `fnox set DATABASE_URL`
    (Connect → Session pooler URI with the DB password), then `mise run admin` (`seed-admin.sql`; safe to re-run;

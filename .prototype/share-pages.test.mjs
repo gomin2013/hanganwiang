@@ -28,7 +28,7 @@ test("employer text cannot add markup to the page", () => {
 
 test("every public page has its own address, title and an image that exists", () => {
   const sitemap = readFileSync(new URL("public/sitemap.xml", import.meta.url), "utf8")
-  const listed = [...sitemap.matchAll(/<loc>https:\/\/[^/]+\/hanganwiang\/([^<]*)/g)].map((m) => m[1])
+  const listed = [...sitemap.matchAll(/<loc>https:\/\/hanganwiang\.com\/([^<]*)/g)].map((m) => m[1])
   assert.deepEqual(Object.keys(pages).sort(), listed.sort())
   for (const path of listed) {
     const p = sitePage(html, path, "https://x.test/h")

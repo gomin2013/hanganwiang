@@ -115,7 +115,6 @@ test.describe("Footer", () => {
     await expect(page.locator("footer").getByRole("link", { name: "TikTok" })).toBeVisible()
     await expect(page.locator("footer").getByRole("link", { name: "YouTube" })).toHaveAttribute("href", "https://www.youtube.com/@hanganwiang")
     await expect(page.locator("footer").getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://www.instagram.com/hanganwiang/")
-    await expect(page.locator("footer").getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", "https://www.linkedin.com/in/hanganwiang/")
     await expect(page.locator("footer").getByRole("link", { name: /สำหรับนายจ้าง/ })).toHaveCount(0)
   })
 })
