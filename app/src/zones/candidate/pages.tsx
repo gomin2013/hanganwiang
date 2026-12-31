@@ -29,6 +29,7 @@ import { supabase } from "@/lib/supabase"
 import { useSaveToggle, useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 import { districtOf, wageLabel } from "@/mock/jobs"
+import { ContactInfo } from "@/zones/candidate/contact-info"
 
 export function Empty({ icon: Icon, title, hint, action }: { icon: typeof Zap; title: string; hint: string; action?: React.ReactNode }) {
   return (
@@ -341,6 +342,7 @@ export function ContactPage({ from = "candidate" }: { from?: "candidate" | "recr
           </Button>
         </form>
       )}
+      {from === "candidate" && <ContactInfo />}
     </Page>
   )
 }

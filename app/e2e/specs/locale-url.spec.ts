@@ -32,4 +32,17 @@ test.describe("Language from the URL", () => {
     await expect(page.locator("[data-job-card]").first()).toBeVisible()
     await expect(intro).toHaveCount(0)
   })
+
+  test("the contact page explains what the team helps with, in each language", async ({ page }) => {
+    for (const [path, title, topic] of [
+      ["/contact", "เรื่องที่ทีมงานช่วยได้", "เรื่อง"],
+      ["/lo/contact", "ເລື່ອງທີ່ທີມງານຊ່ວຍໄດ້", "ເລື່ອງ"],
+      ["/my/contact", "အဖွဲ့က ကူညီနိုင်သည့် အကြောင်းအရာများ", "အကြောင်းအရာ"],
+      ["/en/contact", "What we can help with", "Topic"],
+    ]) {
+      await page.goto(path)
+      await expect(page.getByRole("heading", { name: title })).toBeVisible()
+      await expect(page.getByLabel(topic, { exact: true })).toBeVisible()
+    }
+  })
 })
