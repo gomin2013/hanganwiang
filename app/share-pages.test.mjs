@@ -38,6 +38,7 @@ test("every public page has its own address, title and an image that exists", ()
     assert.equal(p.match(/<title>([^<]*)/)[1], pages[path][0])
     assert.deepEqual([...p.matchAll(/rel="canonical" href="([^"]*)/g)].map((m) => m[1]), [`https://x.test/h/${path}`])
     assert.equal(p.match(/name="description" content="([^"]*)/)[1], pages[path][1])
+    assert.ok(pages[path][1].length >= 70 && pages[path][1].length <= 160, `${path}: description is ${pages[path][1].length} characters, want 70 to 160`)
     const image = p.match(/og:image" content="https:\/\/x\.test\/h\/([^"]*)/)[1]
     assert.ok(existsSync(new URL(`public/${image}`, import.meta.url)), image)
   }
