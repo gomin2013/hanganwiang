@@ -28,7 +28,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       items: [
         { q: "ทำเรซูเม่ยังไง", a: "ไปที่เมนู \"เรซูเม่\" กรอกเอง หรือเล่าเรื่องตัวเองสั้นๆ ภาษาไหนก็ได้ ให้ทีมงานเรียบเรียงเป็นภาษาไทยให้ (ภายใน 1 วันทำการ) แล้วคุณเลือกใช้หรือไม่ก็ได้ ไม่ต้องใส่รูป" },
         { q: "ทำไมต้องรอทีมงานตรวจเรซูเม่", a: "เพื่อให้นายจ้างได้ข้อมูลที่อ่านรู้เรื่องและไม่มีอะไรผิดกฎ ทีมงานตรวจภายใน 1 วันทำการ ถ้าต้องแก้ จะบอกว่าแก้ตรงไหน แก้แล้วบันทึกใหม่ได้เลย" },
-        { q: "ใครเห็นเรซูเม่และเบอร์โทรของฉัน", a: "ยังไม่เผยแพร่ = เห็นแค่คุณกับทีมงาน · กดเผยแพร่ = นายจ้างที่เข้าสู่ระบบค้นเจอ และติดต่อทางเบอร์โทร LINE หรือ Messenger ที่คุณใส่ไว้ · กดสมัครงาน = นายจ้างของงานนั้นเห็น · เพศ อายุ และสัญชาติ แสดงเมื่อคุณติ๊กให้แสดงเท่านั้น หยุดเผยแพร่หรือลบเรซูเม่ได้ทุกเมื่อ" },
+        { q: "ใครเห็นเรซูเม่และเบอร์โทรของฉัน", a: "ยังไม่เผยแพร่ = เห็นแค่คุณกับทีมงาน · กดเผยแพร่ = นายจ้างที่มีประกาศผ่านการตรวจแล้วค้นเจอ และติดต่อทางเบอร์โทร LINE หรือ Messenger ที่คุณใส่ไว้ · กดสมัครงาน = นายจ้างของงานนั้นเห็น · เพศ อายุ และสัญชาติ แสดงเมื่อคุณติ๊กให้แสดงเท่านั้น หยุดเผยแพร่หรือลบเรซูเม่ได้ทุกเมื่อ" },
         { q: "ไม่อยากให้ที่ทำงานปัจจุบันเห็นเรซูเม่ ทำยังไง", a: "ไปที่เมนู \"เรซูเม่\" ช่อง \"ซ่อนจากนายจ้างปัจจุบัน\" ใส่ชื่อร้านหรือเบอร์โทรของร้าน บรรทัดละ 1 ราย แล้วกดบันทึก ร้านนั้นจะไม่เห็นคุณในหน้าหาคน ใส่ทั้งชื่อและเบอร์จะแม่นกว่า เพราะถ้าร้านใช้ชื่อและเบอร์อื่น ระบบจะจับไม่ได้ และถ้าคุณสมัครงานของร้านนั้น ร้านจะเห็นเรซูเม่" },
         { q: "อายุเท่าไหร่ถึงสมัครได้", a: "15 ปีขึ้นไป ตามกฎหมายแรงงาน" },
         { q: "สมัครแล้วจะเป็นยังไงต่อ", a: "นายจ้างจะติดต่อกลับทางเบอร์โทร LINE หรือ Messenger ในเรซูเม่ ดูได้ที่เมนู \"สมัครแล้ว\" ว่านายจ้างดูแล้ว สนใจ หรือยังไม่เหมาะ และมีแจ้งเตือนที่รูปกระดิ่ง ถ้าเปลี่ยนใจ กด \"ยกเลิกการสมัคร\" ได้" },
@@ -74,7 +74,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       items: [
         { q: "How do I make a résumé?", a: "Go to \"Résumé\". Fill it in yourself, or tell us about yourself briefly in any language and the team writes it up in Thai (within 1 working day). You choose whether to use it. No photo needed." },
         { q: "Why does the team check my résumé?", a: "So employers get something clear and within the rules. We check within 1 working day. If something needs changing we say what; fix it and save again." },
-        { q: "Who sees my résumé and phone number?", a: "Not published = only you and the team · Published = signed-in employers can find you and reach you by the phone, LINE or Messenger you entered · Applied = the employer of that job sees it · Gender, age and nationality show only if you tick the box. Unpublish or delete your résumé at any time." },
+        { q: "Who sees my résumé and phone number?", a: "Not published = only you and the team · Published = employers with a listing the team has approved can find you and reach you by the phone, LINE or Messenger you entered · Applied = the employer of that job sees it · Gender, age and nationality show only if you tick the box. Unpublish or delete your résumé at any time." },
         { q: "How do I hide my résumé from my current employer?", a: "Open Résumé, find \"Hide from my current employer\", enter the business name or its phone number, one per line, and save. That employer will not see you in Find people. Enter both the name and the phone to be safer: we cannot recognise a business that uses another name and phone. If you apply to that employer's job, they will see your résumé." },
         { q: "How old do I need to be?", a: "15 or older, as Thai labour law requires." },
         { q: "What happens after I apply?", a: "The employer contacts you by the phone, LINE or Messenger in your résumé. Under \"Applied\" you see whether they viewed it, are interested or it's not a fit, and the bell shows notifications. Changed your mind? Press \"Withdraw\"." },
@@ -120,7 +120,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       items: [
         { q: "ເຮັດຊີວະປະຫວັດແນວໃດ", a: "ໄປທີ່ເມນູ \"ຊີວະປະຫວັດ\" ຂຽນເອງ ຫຼື ເລົ່າເລື່ອງຕົນເອງສັ້ນໆ ພາສາໃດກໍໄດ້ ໃຫ້ທີມງານຮຽບຮຽງເປັນພາສາໄທໃຫ້ (ພາຍໃນ 1 ວັນເຮັດການ) ແລ້ວທ່ານເລືອກໃຊ້ ຫຼື ບໍ່ກໍໄດ້ ບໍ່ຕ້ອງໃສ່ຮູບ" },
         { q: "ເປັນຫຍັງຕ້ອງລໍທີມງານກວດຊີວະປະຫວັດ", a: "ເພື່ອໃຫ້ນາຍຈ້າງໄດ້ຂໍ້ມູນທີ່ອ່ານເຂົ້າໃຈ ແລະ ບໍ່ຜິດກົດ ທີມງານກວດພາຍໃນ 1 ວັນເຮັດການ ຖ້າຕ້ອງແກ້ ຈະບອກວ່າແກ້ບ່ອນໃດ ແກ້ແລ້ວບັນທຶກໃໝ່ໄດ້ເລີຍ" },
-        { q: "ໃຜເຫັນຊີວະປະຫວັດ ແລະ ເບີໂທຂອງຂ້ອຍ", a: "ຍັງບໍ່ເຜີຍແຜ່ = ເຫັນແຕ່ທ່ານກັບທີມງານ · ກົດເຜີຍແຜ່ = ນາຍຈ້າງທີ່ເຂົ້າສູ່ລະບົບຊອກພົບ ແລະ ຕິດຕໍ່ທາງເບີໂທ LINE ຫຼື Messenger ທີ່ທ່ານໃສ່ໄວ້ · ກົດສະໝັກວຽກ = ນາຍຈ້າງຂອງວຽກນັ້ນເຫັນ · ເພດ ອາຍຸ ແລະ ສັນຊາດ ສະແດງເມື່ອທ່ານໝາຍໃຫ້ສະແດງເທົ່ານັ້ນ ຢຸດເຜີຍແຜ່ ຫຼື ລຶບຊີວະປະຫວັດໄດ້ທຸກເວລາ" },
+        { q: "ໃຜເຫັນຊີວະປະຫວັດ ແລະ ເບີໂທຂອງຂ້ອຍ", a: "ຍັງບໍ່ເຜີຍແຜ່ = ເຫັນແຕ່ທ່ານກັບທີມງານ · ກົດເຜີຍແຜ່ = ນາຍຈ້າງທີ່ມີປະກາດຜ່ານການກວດແລ້ວຊອກພົບ ແລະ ຕິດຕໍ່ທາງເບີໂທ LINE ຫຼື Messenger ທີ່ທ່ານໃສ່ໄວ້ · ກົດສະໝັກວຽກ = ນາຍຈ້າງຂອງວຽກນັ້ນເຫັນ · ເພດ ອາຍຸ ແລະ ສັນຊາດ ສະແດງເມື່ອທ່ານໝາຍໃຫ້ສະແດງເທົ່ານັ້ນ ຢຸດເຜີຍແຜ່ ຫຼື ລຶບຊີວະປະຫວັດໄດ້ທຸກເວລາ" },
         { q: "ບໍ່ຢາກໃຫ້ບ່ອນເຮັດວຽກປັດຈຸບັນເຫັນຊີວະປະຫວັດ ເຮັດແນວໃດ", a: "ໄປທີ່ໜ້າຊີວະປະຫວັດ ຫ້ອງ \"ເຊື່ອງຈາກນາຍຈ້າງປັດຈຸບັນ\" ໃສ່ຊື່ຮ້ານ ຫຼື ເບີໂທຂອງຮ້ານ ແຖວລະ 1 ຮ້ານ ແລ້ວກົດບັນທຶກ ຮ້ານນັ້ນຈະບໍ່ເຫັນທ່ານໃນໜ້າຊອກຄົນ ໃສ່ທັງຊື່ ແລະ ເບີຈະດີກວ່າ ເພາະຖ້າຮ້ານໃຊ້ຊື່ ແລະ ເບີອື່ນ ລະບົບຈະບໍ່ຮູ້ ແລະ ຖ້າທ່ານສະໝັກວຽກຂອງຮ້ານນັ້ນ ຮ້ານຈະເຫັນຊີວະປະຫວັດ" },
         { q: "ອາຍຸເທົ່າໃດຈຶ່ງສະໝັກໄດ້", a: "15 ປີຂຶ້ນໄປ ຕາມກົດໝາຍແຮງງານໄທ" },
         { q: "ສະໝັກແລ້ວຈະເປັນແນວໃດຕໍ່", a: "ນາຍຈ້າງຈະຕິດຕໍ່ກັບທາງເບີໂທ LINE ຫຼື Messenger ໃນຊີວະປະຫວັດ ເບິ່ງໄດ້ທີ່ເມນູ \"ສະໝັກແລ້ວ\" ວ່ານາຍຈ້າງເບິ່ງແລ້ວ ສົນໃຈ ຫຼື ຍັງບໍ່ເໝາະ ແລະ ມີແຈ້ງເຕືອນທີ່ຮູບກະດິ່ງ ຖ້າປ່ຽນໃຈ ກົດຍົກເລີກການສະໝັກໄດ້" },
@@ -166,7 +166,7 @@ export const candidateHelp: Record<Lang, HelpGroup[]> = {
       items: [
         { q: "ကိုယ်ရေးရာဇဝင် ဘယ်လိုလုပ်ရမလဲ", a: "\"ကိုယ်ရေးရာဇဝင်\" သို့သွားပါ။ ကိုယ်တိုင်ဖြည့်ပါ သို့မဟုတ် မည်သည့်ဘာသာဖြင့်မဆို ကိုယ့်အကြောင်း အတိုချုံးပြောပြပါ၊ အဖွဲ့က ထိုင်းဘာသာဖြင့် ရေးပေးမည် (အလုပ်ရက် ၁ ရက်အတွင်း)။ သုံးမသုံး သင်ရွေးနိုင်သည်။ ဓာတ်ပုံ မလိုပါ။" },
         { q: "အဖွဲ့က ဘာကြောင့် ကိုယ်ရေးရာဇဝင် စစ်ဆေးရသလဲ", a: "အလုပ်ရှင်များ နားလည်လွယ်ပြီး စည်းမျဉ်းနှင့်ကိုက်ညီသော အချက်အလက်ရရန် ဖြစ်သည်။ အလုပ်ရက် ၁ ရက်အတွင်း စစ်ဆေးသည်။ ပြင်ရန်လိုပါက ဘာပြင်ရမလဲ ပြောပြမည်၊ ပြင်ပြီး ပြန်သိမ်းပါ။" },
-        { q: "ကျွန်ုပ်၏ ကိုယ်ရေးရာဇဝင်နှင့် ဖုန်းနံပါတ်ကို ဘယ်သူမြင်ရသလဲ", a: "မထုတ်ပြန်ရသေး = သင်နှင့် အဖွဲ့သာ · ထုတ်ပြန်ပြီး = အကောင့်ဝင်ထားသော အလုပ်ရှင်များ ရှာတွေ့ပြီး သင်ထည့်ထားသော ဖုန်း၊ LINE သို့မဟုတ် Messenger ဖြင့် ဆက်သွယ်နိုင်သည် · လျှောက်ပြီး = ထိုအလုပ်၏ အလုပ်ရှင် မြင်သည် · လိင်၊ အသက်နှင့် နိုင်ငံသား သင်အမှန်ခြစ်မှသာ ပြသည်။ အချိန်မရွေး ထုတ်ပြန်မှုရပ်ခြင်း သို့မဟုတ် ဖျက်ခြင်း ပြုနိုင်သည်။" },
+        { q: "ကျွန်ုပ်၏ ကိုယ်ရေးရာဇဝင်နှင့် ဖုန်းနံပါတ်ကို ဘယ်သူမြင်ရသလဲ", a: "မထုတ်ပြန်ရသေး = သင်နှင့် အဖွဲ့သာ · ထုတ်ပြန်ပြီး = စစ်ဆေးပြီးသော ကြော်ငြာရှိသည့် အလုပ်ရှင်များ ရှာတွေ့ပြီး သင်ထည့်ထားသော ဖုန်း၊ LINE သို့မဟုတ် Messenger ဖြင့် ဆက်သွယ်နိုင်သည် · လျှောက်ပြီး = ထိုအလုပ်၏ အလုပ်ရှင် မြင်သည် · လိင်၊ အသက်နှင့် နိုင်ငံသား သင်အမှန်ခြစ်မှသာ ပြသည်။ အချိန်မရွေး ထုတ်ပြန်မှုရပ်ခြင်း သို့မဟုတ် ဖျက်ခြင်း ပြုနိုင်သည်။" },
         { q: "လက်ရှိအလုပ်ရှင် မမြင်စေချင်လျှင် ဘာလုပ်ရမလဲ", a: "ကိုယ်ရေးရာဇဝင် စာမျက်နှာရှိ \"လက်ရှိအလုပ်ရှင်ထံမှ ဖျောက်ထားရန်\" တွင် ဆိုင်အမည် သို့မဟုတ် ဆိုင်ဖုန်းနံပါတ်ကို တစ်ကြောင်းလျှင် တစ်ခု ထည့်ပြီး သိမ်းပါ။ ထိုဆိုင်သည် လူရှာသည့်စာမျက်နှာတွင် သင့်ကို မမြင်ရပါ။ အမည်နှင့် ဖုန်း နှစ်ခုလုံး ထည့်လျှင် ပိုသေချာသည်။ ဆိုင်က အခြားအမည်နှင့် ဖုန်းကို သုံးလျှင် စနစ်က မသိနိုင်ပါ။ ထိုဆိုင်၏ အလုပ်ကို လျှောက်လျှင် ဆိုင်က မြင်ရပါမည်။" },
         { q: "အသက် ဘယ်လောက်ရှိမှ လျှောက်လို့ရလဲ", a: "ထိုင်းအလုပ်သမားဥပဒေအရ အသက် ၁၅ နှစ်နှင့်အထက်။" },
         { q: "လျှောက်ပြီးရင် ဘာဖြစ်မလဲ", a: "အလုပ်ရှင်က ကိုယ်ရေးရာဇဝင်ပါ ဖုန်း၊ LINE သို့မဟုတ် Messenger ဖြင့် ပြန်ဆက်သွယ်မည်။ \"လျှောက်ထားပြီး\" တွင် ကြည့်ပြီး၊ စိတ်ဝင်စားသည် သို့မဟုတ် မသင့်တော်သေး ဟု မြင်နိုင်ပြီး ခေါင်းလောင်းတွင် အသိပေးချက်များ ရှိသည်။ စိတ်ပြောင်းပါက လျှောက်ထားမှုကို ပယ်ဖျက်နိုင်သည်။" },
@@ -200,7 +200,7 @@ export const employerHelp: Record<"th" | "en", HelpGroup[]> = {
       id: "account",
       title: "บัญชีและข้อมูลร้าน",
       items: [
-        { q: "สมัครบัญชีนายจ้างยังไง", a: "กด \"เข้าสู่ระบบ\" เลือกแท็บ \"สำหรับนายจ้าง\" แล้วเข้าด้วย Google, LINE หรือสมัครด้วยอีเมล (กดลิงก์ยืนยันในอีเมลก่อน) ส่งลิงก์สมัครให้ร้านอื่นได้ที่ hanganwiang/sign_up?as=employer" },
+        { q: "สมัครบัญชีนายจ้างยังไง", a: "กด \"เข้าสู่ระบบ\" เลือกแท็บ \"สำหรับนายจ้าง\" แล้วเข้าด้วย Google, LINE หรือสมัครด้วยอีเมล (กดลิงก์ยืนยันในอีเมลก่อน) ส่งลิงก์สมัครให้ร้านอื่นได้ที่ hanganwiang.com/sign_up?as=employer" },
         { q: "ใช้บัญชีเดียวทั้งหางานและลงประกาศได้ไหม", a: "ไม่ได้ 1 บัญชีเป็นได้ประเภทเดียว ถ้าอยากหางานด้วย ให้สมัครบัญชีคนหางานด้วยอีเมลอื่น" },
         { q: "\"บัญชีของฉัน\" ใช้ทำอะไร", a: "บันทึกชื่อร้าน อำเภอ ตำบล และปักหมุดที่ตั้งร้านบนแผนที่ไว้ครั้งเดียว ตอนลงประกาศ ข้อมูลจะกรอกให้อัตโนมัติ และยังแก้ในแต่ละประกาศได้" },
         { q: "มีหลายสาขา / หลายผู้ติดต่อ", a: "ใน \"บัญชีของฉัน\" บันทึกร้านหลัก แล้วเพิ่มสาขา (รวมสูงสุด 5 ที่ เช่น \"ร้านหมูกระทะ สาขาบ้านแซว\") และผู้ติดต่อ (สูงสุด 5 คน มีเบอร์ LINE Messenger) ตอนลงประกาศเลือกสาขาและผู้ติดต่อจากรายการ ระบบกรอกให้ แก้ในประกาศนั้นได้ ข้อมูลในบัญชีไม่เปลี่ยน" },
@@ -229,7 +229,7 @@ export const employerHelp: Record<"th" | "en", HelpGroup[]> = {
       items: [
         { q: "รู้ได้ยังไงว่ามีคนสมัคร", a: "มีตัวเลขที่เมนู \"ผู้สมัคร\" และแจ้งเตือนที่รูปกระดิ่ง ในเมนูผู้สมัครเห็นเรซูเม่ เบอร์โทร และ LINE / Messenger (ถ้าผู้สมัครใส่ไว้) กดโทรหรือเพิ่มเพื่อนได้เลย" },
         { q: "\"สนใจ\" / \"ยังไม่เหมาะ\" คืออะไร", a: "ทำเครื่องหมายผู้สมัครไว้จัดการเอง ผู้สมัครเห็นสถานะนี้ในบัญชีของเขา จะได้ไม่ต้องรอ" },
-        { q: "เมนู \"หาคน\" คืออะไร", a: "ดูเรซูเม่ที่คนหางานเผยแพร่ไว้ กรองตามอำเภอและประเภทงาน แล้วโทรหาเรื่องงานได้ ใช้เบอร์เพื่อติดต่อเรื่องงานเท่านั้น" },
+        { q: "เมนู \"หาคน\" คืออะไร", a: "ดูเรซูเม่ที่คนหางานเผยแพร่ไว้ กรองตามอำเภอและประเภทงาน แล้วโทรหาเรื่องงานได้ เห็นเมื่อร้านมีประกาศจริงที่ทีมงานตรวจผ่านแล้วอย่างน้อย 1 ประกาศ ใช้เบอร์เพื่อติดต่อเรื่องงานเท่านั้น" },
       ],
     },
     {
@@ -248,7 +248,7 @@ export const employerHelp: Record<"th" | "en", HelpGroup[]> = {
       id: "account",
       title: "Account and business details",
       items: [
-        { q: "How do I sign up as an employer?", a: "Press \"Log in\", choose the \"For employers\" tab, then use Google, LINE or sign up with email (press the confirmation link first). Send other shops the sign-up link: hanganwiang/sign_up?as=employer" },
+        { q: "How do I sign up as an employer?", a: "Press \"Log in\", choose the \"For employers\" tab, then use Google, LINE or sign up with email (press the confirmation link first). Send other shops the sign-up link: hanganwiang.com/sign_up?as=employer" },
         { q: "Can one account both look for work and post jobs?", a: "No. One account has one type. To look for work too, sign up for a job seeker account with another email." },
         { q: "What is \"My account\" for?", a: "Save your business name, district, sub-district and a pin on the map once. They fill in by themselves when you post, and you can still change them on each listing." },
         { q: "I have more than one branch or contact", a: "In \"My account\", save the main place, then add branches (5 places in all, e.g. \"Mookata, Ban Saew branch\") and contacts (up to 5 people, with phone, LINE and Messenger). When posting, pick the branch and contact from the list and they are filled in; you can still change them on that listing. Your account stays the same." },
@@ -277,7 +277,7 @@ export const employerHelp: Record<"th" | "en", HelpGroup[]> = {
       items: [
         { q: "How do I know someone applied?", a: "A number shows on \"Applicants\" and the bell shows a notification. Under Applicants you see the résumé, phone number and LINE / Messenger (if the applicant added them) and can call or add them straight away." },
         { q: "What do \"Interested\" / \"Not a fit\" do?", a: "They mark applicants for your own tracking. The applicant sees this status in their account, so they aren't left waiting." },
-        { q: "What is \"Find people\"?", a: "Résumés job seekers have published, filtered by district and job type. Call them about work only." },
+        { q: "What is \"Find people\"?", a: "Résumés job seekers have published, filtered by district and job type. You see them once your business has at least 1 real listing approved by the team. Call them about work only." },
       ],
     },
     {

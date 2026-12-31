@@ -1,5 +1,5 @@
 import { Toaster } from "@/lib/toast"
-import { lazy, Suspense } from "react"
+import { lazy, Suspense, useEffect, useRef, useState } from "react"
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router"
 
 import { DevLogins } from "@/components/dev-logins"
@@ -68,17 +68,38 @@ function Moved() {
   return <Navigate to={(to || "/") + search} replace />
 }
 
-export default function App() {
+// share-pages.mjs gives each page file its own title and canonical link. They describe the page that was loaded, so
+// drop them once the visitor moves on: a stale canonical makes the phone's Share button send the wrong page.
+function PageHead() {
+  const { pathname } = useLocation()
+  const loaded = useRef(pathname)
+  useEffect(() => {
+    if (pathname === loaded.current) return
+    document.title = "หางานเวียง"
+    document.querySelector('link[rel="canonical"]')?.remove()
+  }, [pathname])
+  return null
+}
+
+// The prerendered HTML of this same page (our own build output), not user input.
+function FirstPage({ html }: { html: string }) {
+  const { pathname } = useLocation()
+  const [loaded] = useState(pathname)
+  return html && pathname === loaded ? <div inert dangerouslySetInnerHTML={{ __html: html }} /> : null
+}
+
+export default function App({ first = "" }: { first?: string }) {
   return (
     <PrefsProvider>
       <StoreProvider>
         <TooltipProvider>
           <BrowserRouter basename={routerBase}>
+            <PageHead />
             <AuthProvider>
               <LoginProvider>
               <NotificationsProvider>
               <Toaster />
-              <Suspense fallback={null}>
+              <Suspense fallback={<FirstPage html={first} />}>
               <Routes>
                 {/* Home = job seekers. Browsing and calling an employer need no account. */}
                 <Route element={<CandidateShell />}>

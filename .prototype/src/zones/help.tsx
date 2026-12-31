@@ -151,7 +151,7 @@ export function HelpPage({ from = "candidate", guest = false }: { from?: "candid
           <section className="mt-10">
             <h2 className="text-lg font-semibold tracking-tight">{from === "candidate" ? t("guideTitle") : L("วิธีใช้งานสำหรับนายจ้าง", "How it works for employers")}</h2>
             <div className="mt-4">
-              <HelpDemo url={`hanganwiang${from === "candidate" ? "" : "/employer"}`} {...demo} />
+              <HelpDemo url={`hanganwiang.com${from === "candidate" ? "" : "/employer"}`} {...demo} />
             </div>
           </section>
 

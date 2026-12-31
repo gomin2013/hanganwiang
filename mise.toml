@@ -58,7 +58,7 @@ run = "fnox exec -- node mcp/login.mjs"
 
 [tasks."check:functions"]
 description = "Tests for the contact Edge Function, the MCP login page and the job link previews (no network)"
-run = "node --test supabase/functions/contact/handler.test.ts mcp/login.test.mjs .prototype/share-pages.test.mjs"
+run = "node --test supabase/functions/contact/handler.test.ts mcp/login.test.mjs .prototype/share-pages.test.mjs .prototype/prerender.test.mjs"
 
 [tasks.admin]
 description = "Create the admin account from fnox ADMIN_USERNAME + ADMIN_PASSWORD (needs DATABASE_URL = Supabase session pooler URL)"

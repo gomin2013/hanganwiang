@@ -14,23 +14,38 @@ export const pages = {
   "lo/": ["HaNganWiang · ວຽກໃກ້ບ້ານໃນຊຽງຣາຍ ແລະ ຊຽງໃໝ່", "ອ່ານໄດ້ທັງໄທ ລາວ ມຽນມາ ອັງກິດ ຟຣີສຳລັບຄົນຊອກວຽກ", "lo"],
   "my/": ["HaNganWiang · ချင်းရိုင်နှင့် ချင်းမိုင်ရှိ အိမ်နီးအလုပ်များ", "ထိုင်း လာအို မြန်မာ အင်္ဂလိပ် ဘာသာဖြင့် ဖတ်နိုင်၊ အလုပ်ရှာသူများအတွက် အခမဲ့", "my"],
   "en/": ["HaNganWiang · Jobs near home in Chiang Rai and Chiang Mai", "Local jobs in Thai, Lao, Burmese and English. Free for job seekers.", "en"],
-  about: ["เกี่ยวกับหางานเวียง", seek, "th"],
-  help: ["วิธีหางานและสมัครงาน · หางานเวียง", seek, "th"],
+  about: ["เกี่ยวกับหางานเวียง", "หางานเวียงคือกระดานประกาศงานท้องถิ่นในเชียงรายและเชียงใหม่ ช่วยคนหางานเจองานใกล้บ้าน และร้านเจอคนใกล้ร้าน", "th"],
+  help: ["วิธีหางานและสมัครงาน · หางานเวียง", "วิธีค้นหางาน ทำเรซูเม่ สมัครงาน และระวังประกาศหลอกลวง บนหางานเวียง", "th"],
   employer: ["หาคนใกล้ร้าน ลงประกาศฟรี · หางานเวียง", hire, "employer"],
-  "employer/about": ["หางานเวียง สำหรับนายจ้าง", hire, "employer"],
-  "employer/help": ["วิธีลงประกาศและดูผู้สมัคร · หางานเวียง", hire, "employer"],
-  contact: ["ติดต่อทีมงาน · หางานเวียง", seek, "th"],
-  privacy: ["นโยบายความเป็นส่วนตัว · หางานเวียง", seek, "th"],
-  terms: ["ข้อกำหนดการใช้งาน · หางานเวียง", seek, "th"],
+  "employer/about": ["หางานเวียง สำหรับนายจ้าง", "หางานเวียงช่วยร้านและธุรกิจในเชียงรายและเชียงใหม่หาคนทำงานใกล้ร้านอย่างไร", "employer"],
+  "employer/help": ["วิธีลงประกาศและดูผู้สมัคร · หางานเวียง", "วิธีสมัครสมาชิก ลงประกาศงาน และดูผู้สมัคร สำหรับนายจ้างบนหางานเวียง", "employer"],
+  contact: ["ติดต่อทีมงาน · หางานเวียง", "ส่งคำถาม แจ้งปัญหา หรือแจ้งประกาศน่าสงสัยถึงทีมงานหางานเวียง", "th"],
+  privacy: ["นโยบายความเป็นส่วนตัว · หางานเวียง", "หางานเวียงเก็บข้อมูลอะไร ใช้ทำอะไร ใครเห็น และวิธีขอลบข้อมูลของคุณ", "th"],
+  terms: ["ข้อกำหนดการใช้งาน · หางานเวียง", "ข้อกำหนดสำหรับนายจ้างและคนหางานที่ใช้หางานเวียง และสิ่งที่ทีมงานทำได้", "th"],
+}
+
+// The same pages under /lo/ /my/ /en/: the menu there links to them, so they must answer 200.
+// Employer pages are Thai or English only: /lo/ and /my/ get the Thai page (see filesOf), as in the app.
+// ponytail: Thai title, and the Thai page is the canonical one; give them their own titles and sitemap lines to rank in English.
+export const langPaths = ["lo", "my", "en"].flatMap((l) => Object.keys(pages).filter((p) => p && !p.endsWith("/") && (l === "en" || !p.startsWith("employer"))).map((p) => `${l}/${p}`))
+
+// "/" is served at /th/ too. /employer also has a folder of the same name, so it needs both files.
+export const filesOf = (path) => {
+  if (path === "") return ["index.html", "th/index.html"]
+  if (path.endsWith("/")) return [`${path}index.html`]
+  const files = /(^|\/)employer$/.test(path) ? [`${path}.html`, `${path}/index.html`] : [`${path}.html`]
+  return path.startsWith("employer") ? ["", "lo/", "my/"].flatMap((l) => files.map((f) => l + f)) : files
 }
 
 // Title and text must be escaped already. Function replacers: "$&" in an employer's text must stay text.
-const preview = (html, { title, text, url, image }) =>
+const preview = (html, { title, tab = title, text, url, image, head = "" }) =>
   html
     .replace(/<meta property="og:type"[^>]*>/, (tag) => `${tag}\n    <meta property="og:url" content="${url}" />`)
     .replace(/(<meta property="og:title" content=")[^"]*/, (_, a) => a + title)
     .replace(/(<meta property="og:description" content=")[^"]*/, (_, a) => a + text)
     .replace(/(<meta property="og:image" content=")[^"]*/, (_, a) => a + image)
+    .replace(/(<meta name="description" content=")[^"]*/, (_, a) => a + text)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${tab}</title>\n    <link rel="canonical" href="${url}" />${head}`)
 
 export function sitePage(html, path, site) {
   const [title, text, image] = pages[path]
@@ -42,18 +57,16 @@ export function jobPage(html, job, lang, site) {
   const title = esc(`${own("job_title")} · ${job.employer}`)
   const text = esc(own("detail").replace(/\s+/g, " ").slice(0, 160))
   const url = `${site}${lang === "th" ? "" : `/${lang}`}/jobs/${job.code}`
-  return preview(html, { title, text, url, image: `${site}/og/${lang}.jpg` })
-    .replace(/<title>[^<]*<\/title>/, () => `<title>${title} · หางานเวียง</title>\n    <link rel="canonical" href="${url}" />${job.sample ? '\n    <meta name="robots" content="noindex" />' : ""}`)
-    .replace(/(<meta name="description" content=")[^"]*/, (_, a) => a + text)
+  const head = job.sample ? '\n    <meta name="robots" content="noindex" />' : ""
+  return preview(html, { title, tab: `${title} · หางานเวียง`, text, url, image: `${site}/og/${lang}.jpg`, head })
 }
 
 async function main([dir, base]) {
   const site = base.replace(/\/$/, "")
   const html = await readFile(`${dir}/index.html`, "utf8")
-  for (const path of Object.keys(pages)) {
-    const files = path === "" || path.endsWith("/") ? [`${path}index.html`] : path === "employer" ? ["employer.html", "employer/index.html"] : [`${path}.html`]
-    for (const f of files) await writeFile(`${dir}/${f}`, sitePage(html, path, site))
-  }
+  for (const l of ["lo", "my", "en"]) await mkdir(`${dir}/${l}/employer`, { recursive: true })
+  for (const path of [...Object.keys(pages), ...langPaths])
+    for (const f of filesOf(path)) await writeFile(`${dir}/${f}`, sitePage(html, path.replace(/^(lo|my|en)\/(?=.)/, ""), site))
   const { VITE_SUPABASE_URL: api, VITE_SUPABASE_PUBLISHABLE_KEY: apikey } = process.env
   const cols = ["job_title", "detail"].flatMap((k) => [k, `${k}_lo`, `${k}_my`, `${k}_en`])
   const res = await fetch(`${api}/rest/v1/listings?status=eq.live&select=code,sample,employer,${cols}`, { headers: { apikey }, signal: AbortSignal.timeout(20_000) })

@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { existsSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 
-import { jobPage, pages, sitePage } from "./share-pages.mjs"
+import { filesOf, jobPage, langPaths, pages, sitePage } from "./share-pages.mjs"
 
 const html = readFileSync(new URL("index.html", import.meta.url), "utf8")
 const job = { code: "b5dKgkLCVQ", sample: false, employer: `"><script>x</script>$&`, job_title: "พนักงาน", job_title_en: "Waiter", detail: "ก\nข", detail_en: null }
@@ -30,11 +30,24 @@ test("every public page has its own address, title and an image that exists", ()
   const sitemap = readFileSync(new URL("public/sitemap.xml", import.meta.url), "utf8")
   const listed = [...sitemap.matchAll(/<loc>https:\/\/hanganwiang\.com\/([^<]*)/g)].map((m) => m[1])
   assert.deepEqual(Object.keys(pages).sort(), listed.sort())
+  assert.equal(new Set(Object.values(pages).map((p) => p[0])).size, listed.length)
   for (const path of listed) {
     const p = sitePage(html, path, "https://x.test/h")
     assert.equal(p.match(/og:url" content="([^"]*)/)[1], `https://x.test/h/${path}`)
     assert.equal(p.match(/og:title" content="([^"]*)/)[1], pages[path][0])
+    assert.equal(p.match(/<title>([^<]*)/)[1], pages[path][0])
+    assert.deepEqual([...p.matchAll(/rel="canonical" href="([^"]*)/g)].map((m) => m[1]), [`https://x.test/h/${path}`])
+    assert.equal(p.match(/name="description" content="([^"]*)/)[1], pages[path][1])
     const image = p.match(/og:image" content="https:\/\/x\.test\/h\/([^"]*)/)[1]
     assert.ok(existsSync(new URL(`public/${image}`, import.meta.url)), image)
   }
+})
+
+test("the menu pages exist in every language", () => {
+  assert.ok(langPaths.includes("en/help") && langPaths.includes("en/employer/about"))
+  assert.ok(!langPaths.includes("my/employer/about") && filesOf("employer/about").includes("my/employer/about.html"))
+  assert.ok(!langPaths.some((p) => p.endsWith("/")))
+  assert.deepEqual(filesOf("en/employer"), ["en/employer.html", "en/employer/index.html"])
+  assert.deepEqual(filesOf("en/employer/help"), ["en/employer/help.html"])
+  assert.deepEqual(filesOf("en/"), ["en/index.html"])
 })

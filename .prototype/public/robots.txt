@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+# Needs an employer account: only a sign-in box there.
+Disallow: /employer/post
+Disallow: /en/employer/post
+
+Sitemap: https://hanganwiang.com/sitemap.xml

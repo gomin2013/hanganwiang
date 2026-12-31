@@ -13,8 +13,12 @@ window.addEventListener('vite:preloadError', (e) => {
   location.reload()
 })
 
-createRoot(document.getElementById('root')!).render(
+// prerender.mjs puts the page's own HTML in #root. React replaces it, so keep it on screen until the page's chunk is here.
+const root = document.getElementById('root')!
+const first = root.innerHTML
+
+createRoot(root).render(
   <StrictMode>
-    <App />
+    <App first={first} />
   </StrictMode>,
 )

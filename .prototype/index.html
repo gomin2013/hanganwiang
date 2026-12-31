@@ -22,8 +22,16 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Before the app starts, on the prerendered page (prerender.mjs): dark theme without a flash, and no guest page
+      // for someone who is signed in. Keys: hw.theme (lib/prefs.tsx), sb-…-auth-token (Supabase).
+      try {
+        if ((localStorage.getItem("hw.theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "")) === "dark") document.documentElement.classList.add("dark")
+        if (Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k))) document.getElementById("root").textContent = ""
+      } catch {}
+    </script>
     <script type="module" src="/src/main.tsx"></script>
     <!-- Cloudflare Web Analytics: no cookies, drops query and hash. Listed on /privacy. -->
-    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "875383171f6f4e83844fe8af53167713"}'></script>
+    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4856a31599b04aed8573e18694cf00a7"}'></script>
   </body>
 </html>
