@@ -7,9 +7,9 @@ Candidates find work near home on a map; small employers (shops, hotels, farms, 
 UI in Thai, Lao and Burmese, because many workers come from Laos and Myanmar.
 
 ### Key Information
-- **Current Phase:** Phase 0: research + clickable static UI prototype with mock data (`.prototype/`)
+- **Current Phase:** Phase 1: validate. The live app is in `app/`, data in Supabase
 - **Technology:** Vite, React 19, TypeScript, Tailwind v4, shadcn/ui, mapcn (MapLibre GL), react-router
-- **Backend:** not chosen yet; the prototype keeps state in memory
+- **Backend:** Supabase (`supabase/`)
 - **Languages:** Thai (source), Lao and Burmese (AI translated, marked as not reviewed)
 - **Local dev:** `mise run build` → `mise run cert` → `mise run dev` → https://dev.hanganwiang.com
 

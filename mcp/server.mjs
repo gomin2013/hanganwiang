@@ -20,7 +20,7 @@ const admin = () =>
     throw e
   }))
 
-// Same as .prototype/src/mock/jobs.ts districts (keep in step when a district or sub-district is added).
+// Same as app/src/mock/jobs.ts districts (keep in step when a district or sub-district is added).
 const subdistricts = {
   "chiang-saen": ["เวียง", "ป่าสัก", "บ้านแซว", "ศรีดอนมูล", "แม่เงิน", "โยนก"],
   "mae-sai": ["แม่สาย", "เวียงพางคำ", "ห้วยไคร้", "เกาะช้าง"],
@@ -83,7 +83,7 @@ const translations = {
   artwork: z
     .enum(["restaurant", "coffee", "farm", "housekeeping", "construction", "mechanic", "boat", "shop", "general"])
     .optional()
-    .describe("Card picture (.prototype/src/components/job-art.tsx). Omit = picked from the job title."),
+    .describe("Card picture (app/src/components/job-art.tsx). Omit = picked from the job title."),
 }
 
 const server = new McpServer({ name: "hanganwiang-admin", version: "1.0.0" })

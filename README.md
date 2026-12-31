@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=".prototype/public/icon-512.png" alt="หางานเวียง" width="128" height="128" />
+<img src="app/public/icon-512.png" alt="หางานเวียง" width="128" height="128" />
 
 # หางานเวียง · HaNganWiang
 
@@ -70,7 +70,7 @@
 git clone https://github.com/gomin2013/hanganwiang.git
 cd hanganwiang
 mise install
-mise run build   # npm ci ของ .prototype/
+mise run build   # npm ci ของ app/
 mise run cert    # cert สำหรับ https://dev.hanganwiang.com
 ```
 
@@ -122,7 +122,7 @@ mise tasks
 mise run check
 
 # lint
-cd .prototype && npx oxlint src
+cd app && npx oxlint src
 
 # landing: build + เช็คว่าฟอร์มแปลงเป็น row ถูก
 mise run web:build
@@ -159,7 +159,7 @@ Google sign-in: OAuth client (Google Cloud project `hanganwiang`) เก็บ�
 ## 📂 โครงสร้าง
 
 ```text
-.prototype/   แอปหลัก (คนหางาน / นายจ้าง / ทีมงาน)
+app/          แอปหลัก (คนหางาน / นายจ้าง / ทีมงาน)
 web/          landing เดิม (ไม่ deploy แล้ว)
 supabase/     migrations + วิธีตั้งค่า
 .github/      CI + Pages deploy

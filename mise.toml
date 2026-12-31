@@ -9,16 +9,16 @@ description = "Create local HTTPS cert for APP_HOST (needs `mkcert -install` onc
 run = "./cert.sh"
 
 [tasks.build]
-description = "Install dependencies (.prototype/ app, mcp/ admin MCP server)"
-run = "npm ci --prefix .prototype && npm ci --prefix mcp"
+description = "Install dependencies (app/, mcp/ admin MCP server)"
+run = "npm ci --prefix app && npm ci --prefix mcp"
 
 [tasks.dev]
-description = "Run prototype at https://dev.hanganwiang.com (http://localhost:5173 without cert)"
-dir = ".prototype"
+description = "Run the app at https://dev.hanganwiang.com (http://localhost:5173 without cert)"
+dir = "app"
 run = "npm run dev"
 
 [tasks.web]
-description = "Run landing + listing form at https://dev.hanganwiang.com (stop the prototype first, both use :443)"
+description = "Run landing + listing form at https://dev.hanganwiang.com (stop the app first, both use :443)"
 dir = "web"
 run = "npm run dev"
 
@@ -29,27 +29,27 @@ run = ["npm ci", "npm run build"]
 
 [tasks.check]
 description = "Type-check and production build"
-dir = ".prototype"
+dir = "app"
 run = "npm run build"
 
 [tasks."e2e:install"]
 description = "Install the Playwright browser (Chromium) once"
-dir = ".prototype"
+dir = "app"
 run = "npx playwright install chromium"
 
 [tasks.e2e]
-description = "Run Playwright E2E specs (.prototype/e2e) against a fake Supabase: no live DB reads or writes"
-dir = ".prototype"
+description = "Run Playwright E2E specs (app/e2e) against a fake Supabase: no live DB reads or writes"
+dir = "app"
 run = "npx playwright test"
 
 [tasks."e2e:ui"]
 description = "Run Playwright E2E specs in UI mode"
-dir = ".prototype"
+dir = "app"
 run = "npx playwright test --ui"
 
 [tasks."e2e:report"]
 description = "Open the latest Playwright HTML report"
-dir = ".prototype"
+dir = "app"
 run = "npx playwright show-report"
 
 [tasks."mcp:login"]
@@ -58,7 +58,7 @@ run = "fnox exec -- node mcp/login.mjs"
 
 [tasks."check:functions"]
 description = "Tests for the contact Edge Function, the MCP login page and the job link previews (no network)"
-run = "node --test supabase/functions/contact/handler.test.ts mcp/login.test.mjs .prototype/share-pages.test.mjs .prototype/prerender.test.mjs"
+run = "node --test supabase/functions/contact/handler.test.ts mcp/login.test.mjs app/share-pages.test.mjs app/prerender.test.mjs"
 
 [tasks.admin]
 description = "Create the admin account from fnox ADMIN_USERNAME + ADMIN_PASSWORD (needs DATABASE_URL = Supabase session pooler URL)"

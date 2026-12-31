@@ -7,12 +7,12 @@ on:
     branches: [ main, develop ]
 
 jobs:
-  prototype:
-    name: Lint & Build (.prototype)
+  app:
+    name: Lint & Build (app)
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: .prototype
+        working-directory: app
     steps:
       - uses: actions/checkout@v5
 

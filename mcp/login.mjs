@@ -4,7 +4,7 @@ import { execFile } from "node:child_process"
 import { createServer } from "node:http"
 import { fileURLToPath } from "node:url"
 
-const SITE_KEY = "0x4AAAAAAHB_SZCYNpyBRRoW" // same widget as .prototype/src/components/captcha.tsx
+const SITE_KEY = "0x4AAAAAAHB_SZCYNpyBRRoW" // same widget as app/src/components/captcha.tsx
 
 const page = `<!doctype html><meta charset="utf-8"><title>หางานเวียง · MCP login</title>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>

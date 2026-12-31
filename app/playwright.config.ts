@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test"
 
-// E2E for the app (.prototype/). Same shape as inhouse-ats' playwright.config.js: one worker, list + html
+// E2E for the app (app/). Same shape as inhouse-ats' playwright.config.js: one worker, list + html
 // report, trace / screenshot / video kept only when something fails, retries and longer waits on CI.
 // The dev server runs against a fake Supabase (e2e/support/fixtures.ts): no spec reads or writes the live DB.
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 5180)
