@@ -266,6 +266,7 @@ export function SearchPage() {
           {lang !== "th" && (
             <p className="mt-4 text-center text-xs text-muted-foreground">{t("autoTranslated")}</p>
           )}
+          {view === "list" && home === "/" && lang === "en" && !loading && <EnglishIntro />}
           {/* List view scrolls like a normal page, so it ends with the site footer (map view opens it from a bar pinned under the list: MapFooter). */}
           {view === "list" && (
             <div className="mt-auto pt-10">
@@ -297,6 +298,51 @@ export function SearchPage() {
       </div>
       {openJob && <JobPanel code={openJob} codes={shown.map((j) => j.code)} onOpen={setOpenJob} onClose={() => setOpenJob(null)} />}
     </div>
+  )
+}
+
+// English home page only: the job cards alone leave it with too little text for search engines.
+// Same facts as /about (zones/about.tsx): change both together.
+function EnglishIntro() {
+  const link = "font-medium text-brand-strong underline-offset-4 hover:underline"
+  return (
+    <section aria-labelledby="intro-title" className="mt-10 border-t pt-8 text-sm leading-relaxed text-muted-foreground">
+      <h2 id="intro-title" className="text-lg font-semibold text-foreground">Find local jobs in Chiang Rai and Chiang Mai</h2>
+      <p className="mt-2 max-w-[65ch]">
+        HaNganWiang lists jobs at shops, guesthouses, farms and companies in Northern Thailand. You can read the site in Thai, Lao, Burmese and
+        English. Every post shows its sub-district and a pin on the map, so you can pick work near home.
+      </p>
+      <div className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2">
+        <div>
+          <h3 className="font-medium text-foreground">Districts we cover</h3>
+          <p className="mt-1 max-w-[65ch]">
+            Chiang Rai: Chiang Saen, Mae Sai, Mae Chan, Mueang Chiang Rai, Wiang Chai, Wiang Chiang Rung and Chiang Khong. Chiang Mai: Mae Ai,
+            Fang, Chai Prakan and Mueang Chiang Mai.
+          </p>
+        </div>
+        <div>
+          <h3 className="font-medium text-foreground">How to apply</h3>
+          <p className="mt-1 max-w-[65ch]">
+            Browse without an account. To apply, sign up and write one résumé. Our team checks it, then you can send it to any job. The employer
+            replies by phone, LINE or Messenger. <Link to="/help" className={link}>Read the help guide</Link>
+          </p>
+        </div>
+        <div>
+          <h3 className="font-medium text-foreground">Migrant workers</h3>
+          <p className="mt-1 max-w-[65ch]">
+            Every post says which documents the employer accepts: Thai ID, MOU or pink card. Turn on the “Migrant workers welcome” filter to see
+            only jobs that take an MOU or pink card.
+          </p>
+        </div>
+        <div>
+          <h3 className="font-medium text-foreground">Free for job seekers</h3>
+          <p className="mt-1 max-w-[65ch]">
+            We never charge job seekers, and we check every post before it goes live. If anyone asks you for money in exchange for a job,{" "}
+            <Link to="/contact" className={link}>tell us</Link>.
+          </p>
+        </div>
+      </div>
+    </section>
   )
 }
 

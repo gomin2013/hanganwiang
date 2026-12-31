@@ -21,4 +21,15 @@ test.describe("Language from the URL", () => {
     await page.getByRole("menuitem", { name: "ไทย" }).click()
     await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/about$/)
   })
+
+  test("only the English home page list ends with the intro text", async ({ page }) => {
+    const intro = page.getByRole("heading", { name: "Find local jobs in Chiang Rai and Chiang Mai" })
+    await page.goto("/en/?view=list")
+    await expect(intro).toBeVisible()
+    await page.getByRole("link", { name: "Read the help guide" }).click()
+    await expect(page).toHaveURL(/\/en\/help$/)
+    await page.goto("/?view=list")
+    await expect(page.locator("[data-job-card]").first()).toBeVisible()
+    await expect(intro).toHaveCount(0)
+  })
 })
